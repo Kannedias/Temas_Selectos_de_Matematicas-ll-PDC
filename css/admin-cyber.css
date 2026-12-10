@@ -1,0 +1,730 @@
+/* =========================================================================
+   SICAL - CENTRO DE CONTROL DOCENTE & AUTOMATIZACIÓN
+   Estética: Cyber-Navy Oscuro + Glassmorphism + Acentos Cian
+   ========================================================================= */
+
+:root {
+  --bg-deep: #060d17;
+  --bg-panel: rgba(13, 25, 42, 0.72);
+  --bg-card: rgba(16, 33, 56, 0.65);
+  --bg-card-hover: rgba(22, 44, 74, 0.85);
+  --cyan-glow: #00f0ff;
+  --cyan-soft: #38bdf8;
+  --cyan-dim: rgba(0, 240, 255, 0.14);
+  --border-glass: rgba(56, 189, 248, 0.22);
+  --border-bright: rgba(0, 240, 255, 0.55);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --status-ok: #10b981;
+  --status-warn: #f59e0b;
+  --status-danger: #ef4444;
+  --shadow-cyan: 0 0 22px rgba(0, 240, 255, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(0, 240, 255, 0.10) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.10) 0%, transparent 45%),
+    linear-gradient(180deg, #07101e 0%, #050a12 100%);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================================
+   1. CABECERA SUPERIOR (TOPBAR)
+   ========================================================================= */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.75rem;
+  background: rgba(8, 16, 29, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-glass);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(14, 165, 233, 0.05));
+  border: 1px solid var(--border-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  box-shadow: var(--shadow-cyan);
+}
+
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+}
+
+.brand-title span {
+  color: var(--cyan-glow);
+}
+
+.brand-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box input {
+  background: rgba(15, 29, 48, 0.85);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 0.5rem 1rem 0.5rem 2.2rem;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  width: 250px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-box input:focus {
+  border-color: var(--cyan-glow);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+}
+
+.search-box::before {
+  content: "🔍";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.docente-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 29, 48, 0.75);
+  border: 1px solid var(--border-glass);
+  padding: 5px 12px;
+  border-radius: 24px;
+}
+
+.docente-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #00f0ff);
+  color: #04101d;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.docente-info {
+  line-height: 1.2;
+}
+
+.docente-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.docente-role {
+  font-size: 0.7rem;
+  color: var(--cyan-soft);
+}
+
+/* =========================================================================
+   2. ESTRUCTURA PRINCIPAL (SIDEBAR + WORKSPACE)
+   ========================================================================= */
+.app-shell {
+  display: flex;
+  min-height: calc(100vh - 73px);
+}
+
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: rgba(8, 17, 30, 0.85);
+  border-right: 1px solid var(--border-glass);
+  padding: 1.25rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.nav-group-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin: 1.1rem 0 0.45rem 0.75rem;
+}
+
+.nav-group-label:first-child {
+  margin-top: 0;
+}
+
+.nav-item {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: rgba(56, 189, 248, 0.08);
+  color: #ffffff;
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.16) 0%, rgba(14, 165, 233, 0.04) 100%);
+  border: 1px solid var(--border-bright);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.12);
+}
+
+.nav-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.nav-badge {
+  margin-left: auto;
+  background: rgba(0, 240, 255, 0.18);
+  color: var(--cyan-glow);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-glass);
+  padding-top: 0.9rem;
+  margin-top: 1.5rem;
+}
+
+.nav-item.logout {
+  color: #f87171;
+}
+
+.nav-item.logout:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #fca5a5;
+}
+
+/* =========================================================================
+   3. ÁREA DE CONTENIDO Y BARRA DE ESTADO DE AUTOMATIZACIÓN
+   ========================================================================= */
+.workspace {
+  flex-grow: 1;
+  padding: 1.5rem 1.75rem;
+  max-width: calc(100vw - 260px);
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.automation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(13, 27, 46, 0.85);
+  border: 1px solid var(--border-glass);
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cyan-glow);
+  box-shadow: 0 0 10px var(--cyan-glow);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.25); }
+}
+
+.automation-pill strong {
+  color: var(--cyan-glow);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-cyber {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(2, 132, 199, 0.3));
+  border: 1px solid var(--border-bright);
+  color: #ffffff;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-cyan);
+}
+
+.btn-cyber:hover {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.35), rgba(2, 132, 199, 0.5));
+  transform: translateY(-1px);
+}
+
+.btn-cyber-ghost {
+  background: rgba(15, 29, 48, 0.7);
+  border: 1px solid var(--border-glass);
+  color: var(--cyan-soft);
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cyber-ghost:hover {
+  border-color: var(--cyan-glow);
+  color: #ffffff;
+}
+
+/* =========================================================================
+   4. TARJETAS KPI SUPERIORES (5 COLUMNAS)
+   ========================================================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow-cyan);
+}
+
+.kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+}
+
+.kpi-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.65rem;
+}
+
+.kpi-value .slash {
+  color: var(--text-muted);
+  font-weight: 400;
+  margin: 0 3px;
+}
+
+.kpi-value .danger-text {
+  color: #f87171;
+}
+
+.kpi-visual {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.kpi-footer {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(56, 189, 248, 0.1);
+  padding-top: 0.5rem;
+}
+
+.kpi-footer strong {
+  color: var(--cyan-soft);
+}
+
+/* Mini visualizadores internos de KPIs */
+.mini-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 36px;
+  width: 100%;
+}
+
+.mini-bars span {
+  flex: 1;
+  background: linear-gradient(180deg, var(--cyan-glow) 0%, rgba(2, 132, 199, 0.35) 100%);
+  border-radius: 3px 3px 0 0;
+  transition: height 0.5s ease;
+}
+
+.alert-badge-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   5. GRID INFERIOR (3 COLUMNAS: RENDIMIENTO, BITÁCORA Y TOP ALUMNOS)
+   ========================================================================= */
+.dashboard-main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1.15fr 1fr;
+  gap: 1.25rem;
+}
+
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.15rem;
+}
+
+.panel-title-row h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Barras de Rendimiento por Grupo */
+.group-progress-item {
+  margin-bottom: 1.05rem;
+}
+
+.group-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.group-name {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.group-topic {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.group-tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(15, 29, 48, 0.9);
+  border: 1px solid var(--border-glass);
+  color: var(--cyan-soft);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0284c7 0%, var(--cyan-glow) 100%);
+  border-radius: 6px;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+  transition: width 0.6s ease;
+}
+
+.motor-status-card {
+  margin-top: auto;
+  background: rgba(8, 18, 32, 0.85);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.motor-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.motor-text h4 {
+  font-size: 0.82rem;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.motor-text p {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* Lista de Bitácora de Incidencias Recientes */
+.incident-item {
+  background: rgba(10, 21, 37, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  border-left: 3px solid var(--cyan-soft);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 0.75rem;
+  transition: border-color 0.2s;
+}
+
+.incident-item:hover {
+  border-color: var(--border-bright);
+}
+
+.incident-item.tipo-convenio { border-left-color: #f59e0b; }
+.incident-item.tipo-disciplina { border-left-color: #fbbf24; }
+.incident-item.tipo-falta { border-left-color: #ef4444; }
+
+.incident-top {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 3px;
+}
+
+.incident-cat {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cyan-soft);
+  margin-bottom: 2px;
+}
+
+.incident-desc {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+/* Podio Top Alumnos */
+.top-student-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 21, 37, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.65rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.top-student-card:first-child {
+  border-color: var(--border-bright);
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.12) 0%, rgba(10, 21, 37, 0.85) 100%);
+}
+
+.top-student-card:hover {
+  transform: translateX(3px);
+  border-color: var(--cyan-soft);
+}
+
+.rank-medal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: rgba(30, 41, 59, 0.9);
+  color: var(--text-secondary);
+}
+
+.rank-1 { background: linear-gradient(135deg, #fde047, #d97706); color: #1e1b04; }
+.rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+.rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #1c0a00; }
+
+.student-meta {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.student-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.student-score {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cyan-glow);
+}
+
+/* =========================================================================
+   6. CONTENEDORES DE MÓDULOS EN CONSTRUCCIÓN (SECCIÓN POR SECCIÓN)
+   ========================================================================= */
+.placeholder-module {
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-bright);
+  border-radius: 14px;
+  padding: 2.5rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.placeholder-module h2 {
+  color: var(--cyan-glow);
+  margin-bottom: 0.6rem;
+}
+
+.placeholder-module p {
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto 1.5rem auto;
+  font-size: 0.92rem;
+}
+
+/* =========================================================================
+   7. RESPONSIVO
+   ========================================================================= */
+@media (max-width: 1200px) {
+  .dashboard-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--border-glass);
+  }
+  .workspace {
+    max-width: 100%;
+  }
+}
