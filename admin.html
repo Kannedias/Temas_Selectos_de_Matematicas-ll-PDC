@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SICAL • Centro de Control Docente & Automatización</title>
+  <link rel="stylesheet" href="css/admin-cyber.css">
+</head>
+<body>
+
+  <!-- =======================================================================
+       CABECERA SUPERIOR (TOPBAR)
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="brand-area">
+      <div class="brand-logo">⚛️</div>
+      <div>
+        <div class="brand-title">SICAL <span>• Centro de Control Docente & Automatización</span></div>
+        <div class="brand-subtitle">Gestión Académica Inteligente • Semestre Activo</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-box">
+        <input type="text" id="buscador-global" placeholder="Buscar alumno, matrícula o tarea...">
+      </div>
+
+      <div class="docente-pill">
+        <div class="docente-avatar">JL</div>
+        <div class="docente-info">
+          <div class="docente-name">Prof. Juan Luis</div>
+          <div class="docente-role">ADMIN-JL • Titular</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       CONTENEDOR MAESTRO (MENÚ LATERAL + ÁREA DE TRABAJO)
+       ======================================================================= -->
+  <div class="app-shell">
+
+    <!-- MENÚ LATERAL IZQUIERDO -->
+    <aside class="sidebar">
+      <div>
+        <!-- BLOQUE 1: GENERAL -->
+        <div class="nav-group-label">General</div>
+        <button class="nav-item active" data-vista="resumen" onclick="navegarSeccion('resumen', this)">
+          📊 Resumen General
+        </button>
+        <button class="nav-item" data-vista="grupos" onclick="navegarSeccion('grupos', this)">
+          👥 Mis Grupos
+        </button>
+        <button class="nav-item" data-vista="asistencia" onclick="navegarSeccion('asistencia', this)">
+          <div>
+            🙋‍♂️ Asistencia Diaria
+            <span class="nav-sub">Presencial / Dual</span>
+          </div>
+        </button>
+
+        <!-- BLOQUE 2: EVALUACIÓN -->
+        <div class="nav-group-label">Evaluación</div>
+        <button class="nav-item" data-vista="calificaciones" onclick="navegarSeccion('calificaciones', this)">
+          💯 Calificaciones & Actas
+        </button>
+        <button class="nav-item" data-vista="catalogo" onclick="navegarSeccion('catalogo', this)">
+          📚 Catálogo de Tareas
+        </button>
+        <button class="nav-item" data-vista="evidencias" onclick="navegarSeccion('evidencias', this)">
+          📥 Repositorio de Evidencias
+        </button>
+        <button class="nav-item" data-vista="nueva-tarea" onclick="navegarSeccion('nueva-tarea', this)">
+          📝 Crear Nueva Tarea
+        </button>
+
+        <!-- BLOQUE 3: INCIDENCIAS & SEGUIMIENTO -->
+        <div class="nav-group-label">Incidencias & Seguimiento</div>
+        <button class="nav-item" data-vista="incidencias" onclick="navegarSeccion('incidencias', this)">
+          📋 Bitácora de Incidencias
+          <span class="nav-badge" id="badge-incidencias">4</span>
+        </button>
+        <button class="nav-item" data-vista="convenios" onclick="navegarSeccion('convenios', this)">
+          🤝 Convenios & Acuerdos
+        </button>
+        <button class="nav-item" data-vista="formatos" onclick="navegarSeccion('formatos', this)">
+          📄 Formatos y Machotes
+        </button>
+
+        <!-- BLOQUE 4: SISTEMA -->
+        <div class="nav-group-label">Sistema</div>
+        <button class="nav-item" data-vista="automatizacion" onclick="navegarSeccion('automatizacion', this)">
+          🤖 Reglas de Automatización
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="nav-item logout" onclick="alert('Cerrando sesión del panel administrativo...')">
+          🚪 Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE TRABAJO PRINCIPAL -->
+    <main class="workspace">
+
+      <!-- BARRA DE ESTADO Y ACCIONES RÁPIDAS -->
+      <div class="status-bar">
+        <div class="automation-pill">
+          <span class="pulse-dot"></span>
+          <span>Automatización: <strong>Activa</strong> • Tareas desde Classroom • Padrón de Grupos Sincronizado</span>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-cyber-ghost" onclick="simularDatosAleatorios()">🎲 Simular Nuevos KPIs</button>
+          <button class="btn-cyber" onclick="navegarSeccion('incidencias', document.querySelector('[data-vista=incidencias]'))">
+            + Registrar Incidencia / Pase de Lista
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           SECCIÓN 1: RESUMEN GENERAL (ACTIVA POR DEFECTO)
+           =================================================================== -->
+      <section id="seccion-resumen" class="vista-seccion">
+
+        <!-- FILA DE 5 KPIS PRINCIPALES -->
+        <div class="kpi-grid">
+
+          <!-- KPI 1: ENTREGAS TOTALES -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Entregas Totales</span>
+              <span>↗</span>
+            </div>
+            <div class="kpi-value" id="kpi-entregas">--%</div>
+            <div class="kpi-visual" style="gap: 12px;">
+              <svg width="42" height="42" viewBox="0 0 36 36">
+                <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="3.5" />
+                <path id="ring-entregas" stroke-dasharray="88, 100"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                      fill="none" stroke="#00f0ff" stroke-width="3.5" stroke-linecap="round" />
+              </svg>
+              <div style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;" id="kpi-entregas-delta">+3.4% esta semana</div>
+            </div>
+            <div class="kpi-footer">Sincronizado con <strong>Classroom</strong></div>
+          </div>
+
+          <!-- KPI 2: ASISTENCIA GENERAL -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Asistencia General</span>
+              <span>↗</span>
+            </div>
+            <div class="kpi-value" id="kpi-asistencia">--%</div>
+            <div class="kpi-visual">
+              <div class="mini-bars" id="bars-asistencia">
+                <span style="height: 65%"></span>
+                <span style="height: 85%"></span>
+                <span style="height: 75%"></span>
+                <span style="height: 95%"></span>
+                <span style="height: 80%"></span>
+                <span style="height: 90%"></span>
+                <span style="height: 70%"></span>
+                <span style="height: 92%"></span>
+                <span style="height: 88%"></span>
+                <span style="height: 96%"></span>
+              </div>
+            </div>
+            <div class="kpi-footer" id="kpi-asistencia-detalle">Regular 96% • Dual 89%</div>
+          </div>
+
+          <!-- KPI 3: CUMPLIMIENTO DE TAREAS -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Cumplimiento</span>
+              <span>↗</span>
+            </div>
+            <div class="kpi-value" id="kpi-cumplimiento">--%</div>
+            <div class="kpi-visual">
+              <svg width="100%" height="40" viewBox="0 0 160 40" preserveAspectRatio="none">
+                <polyline fill="none" stroke="#00f0ff" stroke-width="2.5"
+                          points="0,32 32,26 64,29 96,18 128,15 160,6" />
+                <circle cx="160" cy="6" r="3.5" fill="#00f0ff" />
+              </svg>
+            </div>
+            <div class="kpi-footer">Avance de Planificación Semestral</div>
+          </div>
+
+          <!-- KPI 4: ACREDITACIÓN (APROBADOS / REPROBADOS) -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Acreditación</span>
+              <span>↗</span>
+            </div>
+            <div class="kpi-value">
+              <span id="kpi-aprobados">--%</span><span class="slash">/</span><span class="danger-text" id="kpi-reprobados">--%</span>
+            </div>
+            <div class="kpi-visual" style="justify-content: center;">
+              <svg width="96" height="46" viewBox="0 0 100 52">
+                <path d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" />
+                <path id="arc-aprobados" d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke="#00f0ff" stroke-width="8"
+                      stroke-dasharray="108 126" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="kpi-footer" id="kpi-acreditacion-conteo">-- Aprobados • -- Reprobados</div>
+          </div>
+
+          <!-- KPI 5: INCIDENCIAS & ALERTAS -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span>Incidencias & Alertas</span>
+              <span>⚡</span>
+            </div>
+            <div class="kpi-value" id="kpi-incidencias-total">-- Activas</div>
+            <div class="kpi-visual">
+              <div class="alert-badge-box" id="kpi-alertas-riesgo">-- Convenios / -- en Riesgo</div>
+            </div>
+            <div class="kpi-footer">Convenios y Justificantes Activos</div>
+          </div>
+
+        </div>
+
+        <!-- GRID PRINCIPAL DE 3 COLUMNAS -->
+        <div class="dashboard-main-grid">
+
+          <!-- COLUMNA 1: RENDIMIENTO Y AUTOMATIZACIÓN POR GRUPO -->
+          <div class="glass-panel">
+            <div class="panel-title-row">
+              <h3>Rendimiento y Automatización por Grupo</h3>
+            </div>
+
+            <div id="contenedor-rendimiento-grupos">
+              <!-- Se llena dinámicamente con JS -->
+            </div>
+
+            <div class="motor-status-card">
+              <div class="motor-icon">⚙️</div>
+              <div class="motor-text">
+                <h4>Motor SICAL Activo:</h4>
+                <p>Cierre Automático Classroom • Convenios Escala Reducida • Respaldos Digitales</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUMNA 2: BITÁCORA DE INCIDENCIAS Y CONVENIOS -->
+          <div class="glass-panel">
+            <div class="panel-title-row">
+              <h3>Bitácora de Incidencias y Convenios</h3>
+              <button class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.76rem;"
+                      onclick="navegarSeccion('incidencias', document.querySelector('[data-vista=incidencias]'))">
+                + Nueva
+              </button>
+            </div>
+
+            <div id="lista-incidencias-recientes">
+              <!-- Se llena dinámicamente con JS -->
+            </div>
+          </div>
+
+          <!-- COLUMNA 3: TOP ALUMNOS MEJOR APROVECHAMIENTO -->
+          <div class="glass-panel">
+            <div class="panel-title-row">
+              <h3>Top Alumnos Mejor Aprovechamiento</h3>
+            </div>
+
+            <div id="lista-top-alumnos">
+              <!-- Se llena dinámicamente con JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECCIONES MODULARES (LISTAS PARA IR CONSTRUYENDO UNA POR UNA)
+           =================================================================== -->
+      <section id="seccion-grupos" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>👥 Módulo: Mis Grupos</h2>
+          <p>Aquí desplegaremos las tarjetas dinámicas de tus grupos activos (tomados de tu padrón maestro) para entrar a gestionar entregas y calificaciones individuales.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-asistencia" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>🙋‍♂️ Módulo: Asistencia Diaria (Presencial / Dual)</h2>
+          <p>Pase de lista manual docente con filtro por rango de fechas y cruce automático con justificantes médicos.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-calificaciones" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>💯 Módulo: Calificaciones & Actas</h2>
+          <p>Matriz de ponderación docente (30% Tareas, 35% Examen, 15% Asistencia, 20% Participación) con exportación de actas.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-catalogo" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>📚 Módulo: Catálogo de Tareas</h2>
+          <p>Control de actividades sincronizadas desde Google Classroom, fechas de cierre automático y barra de estado (Activa, Concluida, Reabierta).</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-evidencias" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>📥 Módulo: Repositorio de Evidencias</h2>
+          <p>Bandeja de revisión rápida de fotografías y documentos subidos por los estudiantes.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-nueva-tarea" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>📝 Módulo: Crear Nueva Tarea</h2>
+          <p>Formulario para publicar actividades adicionales o prácticas del Laboratorio de Geometría.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-incidencias" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>📋 Módulo: Bitácora de Incidencias</h2>
+          <p>Formulario para registrar faltas (por gusto o enfermedad), reportes de disciplina y convenios académicos con impacto en asistencia.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-convenios" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>🤝 Módulo: Convenios & Acuerdos (Escala Reducida)</h2>
+          <p>Gestión de prórrogas excepcionales para entregas extemporáneas y alumnos en modalidad Dual con techo de calificación ajustado (ej. máximo 8.0 o 7.0).</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-formatos" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>📄 Módulo: Formatos y Machotes Oficiales</h2>
+          <p>Generador de Carta Compromiso y Acuerdo de Método de Evaluación para alumnos en modalidad Dual, con prellenado de matrícula y exportación lista para firma.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+      <section id="seccion-automatizacion" class="vista-seccion hidden">
+        <div class="placeholder-module">
+          <h2>🤖 Módulo: Reglas de Automatización</h2>
+          <p>Panel de interruptores para el cierre automático de Classroom, reglas de modalidad Dual, cruce de incidencias y alertas tempranas.</p>
+          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       LÓGICA DE NAVEGACIÓN Y SIMULADOR TEMPORAL DE KPIS
+       ======================================================================= -->
+  <script>
+    // 1. Navegación limpia entre secciones del menú lateral
+    function navegarSeccion(idSeccion, botonPresionado) {
+      document.querySelectorAll('.vista-seccion').forEach(sec => sec.classList.add('hidden'));
+      const destino = document.getElementById('seccion-' + idSeccion);
+      if (destino) destino.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      if (botonPresionado) botonPresionado.classList.add('active');
+    }
+
+    // 2. Generador de valores aleatorios para dar vida al tablero en esta etapa
+    function simularDatosAleatorios() {
+      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const randDec = (min, max) => (Math.random() * (max - min) + min).toFixed(1);
+
+      // KPIs superiores
+      const entregas = randDec(81, 95);
+      const asistencia = randDec(88, 97);
+      const cumplimiento = randDec(76, 92);
+      const aprobados = rand(80, 93);
+      const reprobados = 100 - aprobados;
+      const totalAlumnos = 120;
+      const numAprob = Math.round((aprobados / 100) * totalAlumnos);
+      const numReprob = totalAlumnos - numAprob;
+
+      document.getElementById('kpi-entregas').textContent = entregas + '%';
+      document.getElementById('ring-entregas').setAttribute('stroke-dasharray', `${Math.round(entregas)}, 100`);
+      document.getElementById('kpi-entregas-delta').textContent = `+${randDec(1.2, 4.8)}% esta semana`;
+
+      document.getElementById('kpi-asistencia').textContent = asistencia + '%';
+      document.getElementById('kpi-asistencia-detalle').textContent = `Regular ${rand(92, 98)}% • Dual ${rand(84, 92)}%`;
+      document.querySelectorAll('#bars-asistencia span').forEach(bar => {
+        bar.style.height = rand(55, 98) + '%';
+      });
+
+      document.getElementById('kpi-cumplimiento').textContent = cumplimiento + '%';
+
+      document.getElementById('kpi-aprobados').textContent = aprobados + '%';
+      document.getElementById('kpi-reprobados').textContent = reprobados + '%';
+      document.getElementById('kpi-acreditacion-conteo').textContent = `${numAprob} Aprobados • ${numReprob} Reprobados`;
+      const arcLen = Math.round((aprobados / 100) * 126);
+      document.getElementById('arc-aprobados').setAttribute('stroke-dasharray', `${arcLen} 126`);
+
+      const incActivas = rand(2, 6);
+      const enRiesgo = rand(4, 11);
+      document.getElementById('kpi-incidencias-total').textContent = `${incActivas} Activas`;
+      document.getElementById('badge-incidencias').textContent = incActivas;
+      document.getElementById('kpi-alertas-riesgo').textContent = `${incActivas} Convenios / ${enRiesgo} en Riesgo`;
+
+      // Rendimiento por grupo (Datos simulados)
+      const gruposMock = [
+        { nombre: 'Grupo A', tema: 'Geometría Analítica Vectorial', pct: randDec(82, 94), tag: 'Retos Activos' },
+        { nombre: 'Grupo B', tema: 'Geometría Analítica Vectorial', pct: randDec(78, 90), tag: 'Modalidad Dual' },
+        { nombre: 'Grupo C', tema: 'La Línea Recta', pct: randDec(75, 89), tag: 'Classroom Sync' },
+        { nombre: 'Grupo D', tema: 'Modelado Vectorial', pct: randDec(80, 92), tag: 'Classroom Sync' }
+      ];
+
+      document.getElementById('contenedor-rendimiento-grupos').innerHTML = gruposMock.map(g => `
+        <div class="group-progress-item">
+          <div class="group-progress-meta">
+            <div>
+              <span class="group-name">${g.nombre}</span>
+              <span class="group-topic"> • ${g.tema}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="color: var(--cyan-glow);">${g.pct}%</strong>
+              <span class="group-tag">${g.tag}</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${g.pct}%;"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Bitácora de incidencias recientes (Datos simulados)
+      const incidenciasMock = [
+        { clase: 'tipo-salud', alumno: 'Acevedo, J. Israel', cat: '🏥 Salud / Enfermedad', desc: 'Justificante médico cargado • No afecta 15% asistencia' },
+        { clase: 'tipo-convenio', alumno: 'Álvarez, Jhannia S.', cat: '🤝 Convenio Dual (Escala máx. 8.0)', desc: 'Acuerdo de entrega diferida firmado • Vence viernes' },
+        { clase: 'tipo-disciplina', alumno: 'Torres, Diego A.', cat: '⚠️ Disciplina / Conducta', desc: 'Carta compromiso firmada en aula' },
+        { clase: 'tipo-falta', alumno: 'Gómez, Carlos M.', cat: '🚫 Falta Injustificada', desc: 'Inasistencia sin aviso • Impacta asistencia' }
+      ];
+
+      document.getElementById('lista-incidencias-recientes').innerHTML = incidenciasMock.map(inc => `
+        <div class="incident-item ${inc.clase}">
+          <div class="incident-top">${inc.alumno}</div>
+          <div class="incident-cat">${inc.cat}</div>
+          <div class="incident-desc">${inc.desc}</div>
+        </div>
+      `).join('');
+
+      // Top 5 Alumnos Mejor Aprovechamiento (Datos simulados)
+      const topMock = [
+        { nombre: 'Torres Mendoza, Sofía', detalle: '100% Tareas • 98% Asist.', prom: '9.8' },
+        { nombre: 'Ramírez Flores, Diego', detalle: '98% Tareas • 96% Asist.', prom: '9.6' },
+        { nombre: 'Castro Ortiz, Mariana', detalle: '96% Tareas • 95% Asist.', prom: '9.5' },
+        { nombre: 'González Ruiz, Javier', detalle: '95% Tareas • 94% Asist.', prom: '9.4' },
+        { nombre: 'Morales López, Elena', detalle: '94% Tareas • 92% Asist.', prom: '9.3' }
+      ];
+
+      document.getElementById('lista-top-alumnos').innerHTML = topMock.map((al, i) => `
+        <div class="top-student-card">
+          <div class="rank-medal ${i < 3 ? 'rank-' + (i + 1) : ''}">${i + 1}</div>
+          <div class="student-meta">
+            <div class="student-name">${al.nombre}</div>
+            <div class="student-sub">${al.detalle}</div>
+          </div>
+          <div class="student-score">${al.prom}</div>
+        </div>
+      `).join('');
+    }
+
+    // Inicializar datos simulados al cargar la página
+    window.addEventListener('DOMContentLoaded', simularDatosAleatorios);
+  </script>
+
+</body>
+</html>
