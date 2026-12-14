@@ -293,7 +293,7 @@
           </div>
         </div>
 
-        <!-- SUB-VISTA B: LISTADO FILTRABLE DE ALUMNOS CON ACCESO A DRIVE -->
+        <!-- SUB-VISTA B: LISTADO FILTRABLE DE ALUMNOS CON SEMÁFORO E INCIDENCIAS -->
         <div id="grupos-vista-lista" class="hidden">
           <div class="glass-panel">
             <div class="panel-title-row">
@@ -305,12 +305,12 @@
             </div>
 
             <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; background: rgba(10, 21, 37, 0.7); padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 1rem;">
-              <div style="flex: 1; min-width: 230px;">
+              <div style="flex: 1; min-width: 220px;">
                 <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🔍 Buscar Alumno</label>
                 <input type="text" id="filtro-grupo-texto" onkeyup="filtrarAlumnosGrupo()" placeholder="Nombre o matrícula..."
                        style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.8rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
               </div>
-              <div style="min-width: 190px;">
+              <div style="min-width: 185px;">
                 <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🎓 Modalidad</label>
                 <select id="filtro-grupo-modalidad" onchange="filtrarAlumnosGrupo()"
                         style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.8rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
@@ -319,21 +319,63 @@
                   <option value="Dual">Solo Duales</option>
                 </select>
               </div>
+              <div style="min-width: 195px;">
+                <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🚦 Estatus / Alertas</label>
+                <select id="filtro-grupo-estatus" onchange="filtrarAlumnosGrupo()"
+                        style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.8rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+                  <option value="TODOS">Todos los alumnos</option>
+                  <option value="PENDIENTES">🟡 Con entregas pendientes</option>
+                  <option value="INCIDENCIAS">🚨 Con incidencias / bitácora</option>
+                  <option value="SIN_CARPETA">⚪ Sin carpeta en Drive</option>
+                </select>
+              </div>
             </div>
 
             <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
-              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 580px;">
+              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 680px;">
                 <thead>
                   <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #ffffff;">
-                    <th style="padding: 10px 14px; width: 50px;">#</th>
+                    <th style="padding: 10px 14px; width: 45px;">#</th>
                     <th style="padding: 10px;">Matrícula</th>
-                    <th style="padding: 10px;">Nombre Completo</th>
+                    <th style="padding: 10px;">Nombre Completo & Alertas</th>
                     <th style="padding: 10px; text-align: center;">Modalidad</th>
+                    <th style="padding: 10px; text-align: center;">Estatus</th>
                     <th style="padding: 10px; text-align: center;">Expediente Drive</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-alumnos-grupo"></tbody>
               </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VISTA C: FICHA INDIVIDUAL DEL ALUMNO (SEGUIMIENTO Y BITÁCORA) -->
+        <div id="grupos-vista-alumno" class="hidden">
+          <div class="glass-panel">
+            <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div id="ficha-alumno-avatar" style="width: 52px; height: 52px; border-radius: 50%; background: rgba(0,240,255,0.16); border: 2px solid var(--cyan-glow); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--cyan-glow); font-size: 1.05rem;">AL</div>
+                <div>
+                  <h3 id="ficha-alumno-nombre" style="font-size: 1.15rem; color: #ffffff;">Nombre del Alumno</h3>
+                  <p id="ficha-alumno-meta" style="font-size: 0.78rem; color: var(--cyan-soft); margin-top: 2px;">Matrícula • Grupo • Modalidad</p>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a id="ficha-btn-drive" href="#" target="_blank" rel="noopener noreferrer" class="btn-cyber" style="text-decoration: none;">📂 Abrir Carpeta en Drive</a>
+                <button class="btn-cyber-ghost" onclick="cambiarSubvistaGrupos('lista')">⬅ Volver a la Lista</button>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 0.5rem;">
+              <div style="background: rgba(8, 17, 30, 0.75); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1rem;">
+                <h4 style="font-size: 0.92rem; color: var(--cyan-glow); margin-bottom: 0.75rem;">📥 Historial de Evidencias (Drive)</h4>
+                <div id="ficha-lista-evidencias"></div>
+              </div>
+
+              <div style="background: rgba(8, 17, 30, 0.75); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1rem;">
+                <h4 style="font-size: 0.92rem; color: #fbbf24; margin-bottom: 0.75rem;">🚨 Bitácora Disciplinaria y Acuerdos</h4>
+                <div id="ficha-lista-incidencias"></div>
+              </div>
             </div>
           </div>
         </div>
