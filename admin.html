@@ -385,11 +385,151 @@
       <!-- ===================================================================
            SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
            =================================================================== -->
-      <section id="seccion-asistencia" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>🙋‍♂️ Módulo: Asistencia Diaria (Presencial / Dual)</h2>
-          <p>Pase de lista manual docente con filtro por rango de fechas y cruce automático con justificantes médicos.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+<section id="seccion-asistencia" class="vista-seccion hidden">
+        <div class="glass-panel">
+          <!-- ENCABEZADO Y BOTONES DE ACCIÓN -->
+          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem;">🙋‍♂️ Control de Asistencia Diaria (Presencial / Dual)</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
+                Pase de lista 100% docente. Filtra por modalidad según el día (Lunes: Todos • Mar–Vie: Solo Presenciales).
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-cyber-ghost" onclick="marcarVisiblesPresentes()">⚡ Marcar Visibles Presentes</button>
+              <button class="btn-cyber" onclick="guardarPaseListaAsistencia(this)">💾 Guardar Pase de Lista</button>
+              <button class="btn-cyber-ghost" onclick="window.print()">🖨️ Exportar PDF</button>
+            </div>
+          </div>
+
+          <!-- ALERTA DE FIN DE SEMANA -->
+          <div id="asis-alerta-finde" class="hidden" style="background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; padding: 0.65rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.82rem; font-weight: 600;">
+            ⚠️ Atención: La fecha seleccionada corresponde a sábado o domingo (día inhábil escolar).
+          </div>
+
+          <!-- 4 KPIs DEL DÍA / FILTRO ACTIVO -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; margin-bottom: 1.2rem;">
+            <div class="kpi-card" style="padding: 0.9rem;">
+              <div class="kpi-header"><span>Asistencia del Día</span><span>📊</span></div>
+              <div class="kpi-value" id="asis-kpi-pct" style="font-size: 1.55rem;">0%</div>
+              <div class="kpi-footer">Incluye justificadas</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.9rem;">
+              <div class="kpi-header"><span>Presentes</span><span>✅</span></div>
+              <div class="kpi-value" id="asis-kpi-presentes" style="font-size: 1.55rem; color: #34d399;">0 / 0</div>
+              <div class="kpi-footer">Alumnos visibles</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.9rem;">
+              <div class="kpi-header"><span>Justificadas</span><span>🏥</span></div>
+              <div class="kpi-value" id="asis-kpi-justificadas" style="font-size: 1.55rem; color: #c084fc;">0</div>
+              <div class="kpi-footer">Médico / Plantel</div>
+            </div>
+            <div class="kpi-card" style="padding: 0.9rem;">
+              <div class="kpi-header"><span>Faltas</span><span>❌</span></div>
+              <div class="kpi-value" id="asis-kpi-faltas" style="font-size: 1.55rem; color: #f87171;">0</div>
+              <div class="kpi-footer">Injustificadas</div>
+            </div>
+          </div>
+
+          <!-- BARRA DE FILTROS (GRUPO, MODALIDAD, FECHA DEL DÍA Y RANGO ACUMULADO) -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.8rem; background: rgba(10, 21, 37, 0.72); padding: 0.85rem; border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 1rem;">
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📘 Grupo</label>
+              <select id="asis-filtro-grupo" onchange="consultarAsistenciaGrupo()"
+                      style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+              </select>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🎓 Modalidad (Filtro Día)</label>
+              <select id="asis-filtro-modalidad" onchange="renderizarTablaAsistencia()"
+                      style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+                <option value="TODOS">Todos (Lunes / General)</option>
+                <option value="Presencial">Solo Presenciales (Mar–Vie)</option>
+                <option value="Dual">Solo Duales</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📅 Fecha Pase de Lista</label>
+              <input type="date" id="asis-fecha-dia" onchange="consultarAsistenciaGrupo()"
+                     style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.44rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📆 Rango Acumulado (Inicio)</label>
+              <input type="date" id="asis-rango-inicio" onchange="consultarAsistenciaGrupo()"
+                     style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.44rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📆 Rango Acumulado (Fin)</label>
+              <input type="date" id="asis-rango-fin" onchange="consultarAsistenciaGrupo()"
+                     style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.44rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+            </div>
+
+            <div>
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🔍 Buscar Alumno</label>
+              <input type="text" id="asis-filtro-texto" onkeyup="renderizarTablaAsistencia()" placeholder="Nombre o matrícula..."
+                     style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+            </div>
+          </div>
+
+          <!-- TABLA PRINCIPAL DE PASE DE LISTA -->
+          <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 780px;">
+              <thead>
+                <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #ffffff;">
+                  <th style="padding: 10px 12px; width: 42px;">#</th>
+                  <th style="padding: 10px;">Matrícula</th>
+                  <th style="padding: 10px;">Alumno</th>
+                  <th style="padding: 10px; text-align: center;">Modalidad</th>
+                  <th style="padding: 10px; text-align: center;">Hora</th>
+                  <th style="padding: 10px; text-align: center;">Estatus & Justificación</th>
+                  <th style="padding: 10px; text-align: center;">% Acumulado</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-asistencia-diaria"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MODAL PARA ADJUNTAR COMPROBANTE MÉDICO O AUTORIZACIÓN DEL PLANTEL -->
+        <div id="modal-justificante-asistencia" class="hidden" style="position: fixed; inset: 0; background: rgba(2, 8, 20, 0.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+          <div class="glass-panel" style="max-width: 460px; width: 100%; border: 1px solid rgba(168,85,247,0.5);">
+            <div class="panel-title-row">
+              <h4 style="color: #d8b4fe; font-size: 1rem;">📎 Justificar Inasistencia (Drive & Bitácora)</h4>
+              <button onclick="cerrarModalJustificante()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer;">✕</button>
+            </div>
+            <p id="just-alumno-info" style="font-size: 0.8rem; color: var(--cyan-soft); margin-bottom: 0.9rem;">Alumno</p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Tipo de Justificación</label>
+                <select id="just-tipo" style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: #ffffff; padding: 0.5rem; border-radius: 6px; font-size: 0.82rem;">
+                  <option value="Justificada (Médico)">🏥 Justificada (Tema Médico / Receta)</option>
+                  <option value="Justificada (Plantel)">🏫 Justificada (Autorizada por el Plantel)</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Motivo / Observación</label>
+                <input type="text" id="just-motivo" placeholder="Ej. Receta IMSS o comisión deportiva..."
+                       style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: #ffffff; padding: 0.5rem; border-radius: 6px; font-size: 0.82rem;">
+              </div>
+
+              <div>
+                <label style="display: block; font-size: 0.72rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Comprobante (Foto o PDF opcional)</label>
+                <input type="file" id="just-archivo" accept="image/*,.pdf"
+                       style="width: 100%; background: #0f1d30; border: 1px dashed var(--border-glass); color: var(--text-secondary); padding: 0.45rem; border-radius: 6px; font-size: 0.78rem;">
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 0.5rem;">
+                <button class="btn-cyber-ghost" onclick="cerrarModalJustificante()">Cancelar</button>
+                <button class="btn-cyber" onclick="enviarJustificanteDrive(this)">💾 Guardar Justificante</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
