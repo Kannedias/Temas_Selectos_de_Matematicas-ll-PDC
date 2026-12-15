@@ -111,7 +111,6 @@
         </div>
 
         <div class="action-buttons">
-          <button class="btn-cyber-ghost" onclick="simularDatosAleatorios()">🎲 Simular Nuevos KPIs</button>
           <button class="btn-cyber" onclick="navegarSeccion('incidencias', document.querySelector('[data-vista=incidencias]'))">
             + Registrar Incidencia / Pase de Lista
           </button>
@@ -599,126 +598,6 @@
 
     </main>
   </div>
-
-  <!-- =======================================================================
-       LÓGICA DE NAVEGACIÓN Y SIMULADOR TEMPORAL DE KPIS
-       ======================================================================= -->
-  <script>
-    // 1. Navegación limpia entre secciones del menú lateral
-    function navegarSeccion(idSeccion, botonPresionado) {
-      document.querySelectorAll('.vista-seccion').forEach(sec => sec.classList.add('hidden'));
-      const destino = document.getElementById('seccion-' + idSeccion);
-      if (destino) destino.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-      if (botonPresionado) botonPresionado.classList.add('active');
-    }
-
-    // 2. Generador de valores aleatorios para dar vida al tablero en esta etapa
-    function simularDatosAleatorios() {
-      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-      const randDec = (min, max) => (Math.random() * (max - min) + min).toFixed(1);
-
-      // KPIs superiores
-      const entregas = randDec(81, 95);
-      const asistencia = randDec(88, 97);
-      const cumplimiento = randDec(76, 92);
-      const aprobados = rand(80, 93);
-      const reprobados = 100 - aprobados;
-      const totalAlumnos = 120;
-      const numAprob = Math.round((aprobados / 100) * totalAlumnos);
-      const numReprob = totalAlumnos - numAprob;
-
-      document.getElementById('kpi-entregas').textContent = entregas + '%';
-      document.getElementById('ring-entregas').setAttribute('stroke-dasharray', `${Math.round(entregas)}, 100`);
-      document.getElementById('kpi-entregas-delta').textContent = `+${randDec(1.2, 4.8)}% esta semana`;
-
-      document.getElementById('kpi-asistencia').textContent = asistencia + '%';
-      document.getElementById('kpi-asistencia-detalle').textContent = `Regular ${rand(92, 98)}% • Dual ${rand(84, 92)}%`;
-      document.querySelectorAll('#bars-asistencia span').forEach(bar => {
-        bar.style.height = rand(55, 98) + '%';
-      });
-
-      document.getElementById('kpi-cumplimiento').textContent = cumplimiento + '%';
-
-      document.getElementById('kpi-aprobados').textContent = aprobados + '%';
-      document.getElementById('kpi-reprobados').textContent = reprobados + '%';
-      document.getElementById('kpi-acreditacion-conteo').textContent = `${numAprob} Aprobados • ${numReprob} Reprobados`;
-      const arcLen = Math.round((aprobados / 100) * 126);
-      document.getElementById('arc-aprobados').setAttribute('stroke-dasharray', `${arcLen} 126`);
-
-      const incActivas = rand(2, 6);
-      const enRiesgo = rand(4, 11);
-      document.getElementById('kpi-incidencias-total').textContent = `${incActivas} Activas`;
-      document.getElementById('badge-incidencias').textContent = incActivas;
-      document.getElementById('kpi-alertas-riesgo').textContent = `${incActivas} Convenios / ${enRiesgo} en Riesgo`;
-
-      // Rendimiento por grupo (Datos simulados)
-      const gruposMock = [
-        { nombre: 'Grupo A', tema: 'Geometría Analítica Vectorial', pct: randDec(82, 94), tag: 'Retos Activos' },
-        { nombre: 'Grupo B', tema: 'Geometría Analítica Vectorial', pct: randDec(78, 90), tag: 'Modalidad Dual' },
-        { nombre: 'Grupo C', tema: 'La Línea Recta', pct: randDec(75, 89), tag: 'Classroom Sync' },
-        { nombre: 'Grupo D', tema: 'Modelado Vectorial', pct: randDec(80, 92), tag: 'Classroom Sync' }
-      ];
-
-      document.getElementById('contenedor-rendimiento-grupos').innerHTML = gruposMock.map(g => `
-        <div class="group-progress-item">
-          <div class="group-progress-meta">
-            <div>
-              <span class="group-name">${g.nombre}</span>
-              <span class="group-topic"> • ${g.tema}</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong style="color: var(--cyan-glow);">${g.pct}%</strong>
-              <span class="group-tag">${g.tag}</span>
-            </div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${g.pct}%;"></div>
-          </div>
-        </div>
-      `).join('');
-
-      // Bitácora de incidencias recientes (Datos simulados)
-      const incidenciasMock = [
-        { clase: 'tipo-salud', alumno: 'Acevedo, J. Israel', cat: '🏥 Salud / Enfermedad', desc: 'Justificante médico cargado • No afecta 15% asistencia' },
-        { clase: 'tipo-convenio', alumno: 'Álvarez, Jhannia S.', cat: '🤝 Convenio Dual (Escala máx. 8.0)', desc: 'Acuerdo de entrega diferida firmado • Vence viernes' },
-        { clase: 'tipo-disciplina', alumno: 'Torres, Diego A.', cat: '⚠️ Disciplina / Conducta', desc: 'Carta compromiso firmada en aula' },
-        { clase: 'tipo-falta', alumno: 'Gómez, Carlos M.', cat: '🚫 Falta Injustificada', desc: 'Inasistencia sin aviso • Impacta asistencia' }
-      ];
-
-      document.getElementById('lista-incidencias-recientes').innerHTML = incidenciasMock.map(inc => `
-        <div class="incident-item ${inc.clase}">
-          <div class="incident-top">${inc.alumno}</div>
-          <div class="incident-cat">${inc.cat}</div>
-          <div class="incident-desc">${inc.desc}</div>
-        </div>
-      `).join('');
-
-      // Top 5 Alumnos Mejor Aprovechamiento (Datos simulados)
-      const topMock = [
-        { nombre: 'Torres Mendoza, Sofía', detalle: '100% Tareas • 98% Asist.', prom: '9.8' },
-        { nombre: 'Ramírez Flores, Diego', detalle: '98% Tareas • 96% Asist.', prom: '9.6' },
-        { nombre: 'Castro Ortiz, Mariana', detalle: '96% Tareas • 95% Asist.', prom: '9.5' },
-        { nombre: 'González Ruiz, Javier', detalle: '95% Tareas • 94% Asist.', prom: '9.4' },
-        { nombre: 'Morales López, Elena', detalle: '94% Tareas • 92% Asist.', prom: '9.3' }
-      ];
-
-      document.getElementById('lista-top-alumnos').innerHTML = topMock.map((al, i) => `
-        <div class="top-student-card">
-          <div class="rank-medal ${i < 3 ? 'rank-' + (i + 1) : ''}">${i + 1}</div>
-          <div class="student-meta">
-            <div class="student-name">${al.nombre}</div>
-            <div class="student-sub">${al.detalle}</div>
-          </div>
-          <div class="student-score">${al.prom}</div>
-        </div>
-      `).join('');
-    }
-
-    // Inicializar datos simulados al cargar la página
-    window.addEventListener('DOMContentLoaded', simularDatosAleatorios);
-  </script>
 
   <!-- =======================================================================
        MÓDULOS JAVASCRIPT EN ORDEN ESTRICTO
