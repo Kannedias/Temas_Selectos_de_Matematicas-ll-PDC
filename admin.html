@@ -77,7 +77,7 @@
         <div class="nav-group-label">Incidencias & Seguimiento</div>
         <button class="nav-item" data-vista="incidencias" onclick="navegarSeccion('incidencias', this)">
           📋 Bitácora de Incidencias
-          <span class="nav-badge" id="badge-incidencias">4</span>
+          <span class="nav-badge" id="badge-incidencias">0</span>
         </button>
         <button class="nav-item" data-vista="convenios" onclick="navegarSeccion('convenios', this)">
           🤝 Convenios & Acuerdos
@@ -111,6 +111,7 @@
         </div>
 
         <div class="action-buttons">
+          <button class="btn-cyber-ghost" onclick="cargarResumenGeneral()">🔄 Actualizar KPIs</button>
           <button class="btn-cyber" onclick="navegarSeccion('incidencias', document.querySelector('[data-vista=incidencias]'))">
             + Registrar Incidencia / Pase de Lista
           </button>
@@ -136,11 +137,11 @@
               <svg width="42" height="42" viewBox="0 0 36 36">
                 <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                       fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="3.5" />
-                <path id="ring-entregas" stroke-dasharray="88, 100"
+                <path id="ring-entregas" stroke-dasharray="0, 100"
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                       fill="none" stroke="#00f0ff" stroke-width="3.5" stroke-linecap="round" />
               </svg>
-              <div style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;" id="kpi-entregas-delta">+3.4% esta semana</div>
+              <div style="font-size: 0.78rem; color: #38bdf8; font-weight: 700;" id="kpi-entregas-delta">-- evidencias recibidas</div>
             </div>
             <div class="kpi-footer">Sincronizado con <strong>Classroom</strong></div>
           </div>
@@ -166,7 +167,7 @@
                 <span style="height: 96%"></span>
               </div>
             </div>
-            <div class="kpi-footer" id="kpi-asistencia-detalle">Regular 96% • Dual 89%</div>
+            <div class="kpi-footer" id="kpi-asistencia-detalle">Regular --% • Dual --%</div>
           </div>
 
           <!-- KPI 3: CUMPLIMIENTO DE TAREAS -->
@@ -199,7 +200,7 @@
               <svg width="96" height="46" viewBox="0 0 100 52">
                 <path d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round" />
                 <path id="arc-aprobados" d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke="#00f0ff" stroke-width="8"
-                      stroke-dasharray="108 126" stroke-linecap="round" />
+                      stroke-dasharray="0 126" stroke-linecap="round" />
               </svg>
             </div>
             <div class="kpi-footer" id="kpi-acreditacion-conteo">-- Aprobados • -- Reprobados</div>
@@ -229,9 +230,7 @@
               <h3>Rendimiento y Automatización por Grupo</h3>
             </div>
 
-            <div id="contenedor-rendimiento-grupos">
-              <!-- Se llena dinámicamente con JS -->
-            </div>
+            <div id="contenedor-rendimiento-grupos"></div>
 
             <div class="motor-status-card">
               <div class="motor-icon">⚙️</div>
@@ -252,9 +251,7 @@
               </button>
             </div>
 
-            <div id="lista-incidencias-recientes">
-              <!-- Se llena dinámicamente con JS -->
-            </div>
+            <div id="lista-incidencias-recientes"></div>
           </div>
 
           <!-- COLUMNA 3: TOP ALUMNOS MEJOR APROVECHAMIENTO -->
@@ -263,9 +260,7 @@
               <h3>Top Alumnos Mejor Aprovechamiento</h3>
             </div>
 
-            <div id="lista-top-alumnos">
-              <!-- Se llena dinámicamente con JS -->
-            </div>
+            <div id="lista-top-alumnos"></div>
           </div>
 
         </div>
@@ -286,7 +281,7 @@
                   Detectados automáticamente desde tu hoja Alumnos. Genera sus carpetas en Drive o entra a revisar la lista.
                 </p>
               </div>
-              <button class="btn-cyber-ghost" onclick="cargarResumenGeneral()">🔄 Actualizar KPIs</button>
+              <button class="btn-cyber-ghost" onclick="cargarMisGrupos(true)">🔄 Actualizar Padrón</button>
             </div>
             <div id="contenedor-tarjetas-grupos" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;"></div>
           </div>
@@ -382,9 +377,9 @@
       </section>
 
       <!-- ===================================================================
-           SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
+           SECCIÓN 3: ASISTENCIA DIARIA (PRESENCIAL / DUAL)
            =================================================================== -->
-<section id="seccion-asistencia" class="vista-seccion hidden">
+      <section id="seccion-asistencia" class="vista-seccion hidden">
         <div class="glass-panel">
           <!-- ENCABEZADO Y BOTONES DE ACCIÓN -->
           <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
@@ -397,7 +392,7 @@
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn-cyber-ghost" onclick="marcarVisiblesPresentes()">⚡ Marcar Visibles Presentes</button>
               <button class="btn-cyber" onclick="guardarPaseListaAsistencia(this)">💾 Guardar Pase de Lista</button>
-              <button class="btn-cyber-ghost" onclick="window.print()">🖨️ Exportar PDF</button>
+              <button class="btn-cyber-ghost" onclick="imprimirReporteAsistencia()">🖨️ Exportar PDF</button>
             </div>
           </div>
 
@@ -532,10 +527,13 @@
         </div>
       </section>
 
+      <!-- ===================================================================
+           SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
+           =================================================================== -->
       <section id="seccion-calificaciones" class="vista-seccion hidden">
         <div class="placeholder-module">
           <h2>💯 Módulo: Calificaciones & Actas</h2>
-          <p>Matriz de ponderación docente (30% Tareas, 35% Examen, 15% Asistencia, 20% Participación) con exportación de actas.</p>
+          <p>Matriz de ponderación docente (30% Tareas, 45% Examen, 10% Asistencia, 15% Participación) con exportación de actas.</p>
           <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
         </div>
       </section>
@@ -575,7 +573,7 @@
       <section id="seccion-convenios" class="vista-seccion hidden">
         <div class="placeholder-module">
           <h2>🤝 Módulo: Convenios & Acuerdos (Escala Reducida)</h2>
-          <p>Gestión de prórrogas excepcionales para entregas extemporáneas y alumnos en modalidad Dual con techo de calificación ajustado (ej. máximo 8.0 o 7.0).</p>
+          <p>Gestión de prórrogas excepcionales para entregas extemporáneas y alumnos en modalidad Dual con techo de calificación ajustado (50%).</p>
           <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
         </div>
       </section>
@@ -583,7 +581,7 @@
       <section id="seccion-formatos" class="vista-seccion hidden">
         <div class="placeholder-module">
           <h2>📄 Módulo: Formatos y Machotes Oficiales</h2>
-          <p>Generador de Carta Compromiso y Acuerdo de Método de Evaluación para alumnos en modalidad Dual, con prellenado de matrícula y exportación lista para firma.</p>
+          <p>Generador de Carta Compromiso y Acuerdo de Método de Evaluación para alumnos en modalidad Presencial y Dual, con prellenado de matrícula y exportación lista para firma.</p>
           <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
         </div>
       </section>
@@ -600,12 +598,24 @@
   </div>
 
   <!-- =======================================================================
-       MÓDULOS JAVASCRIPT EN ORDEN ESTRICTO
+       NAVEGACIÓN DE SECCIONES Y MÓDULOS JAVASCRIPT EN ORDEN ESTRICTO
        ======================================================================= -->
- <script src="js/config.js"></script>
+  <script>
+    function navegarSeccion(idSeccion, botonPresionado) {
+      document.querySelectorAll('.vista-seccion').forEach(sec => sec.classList.add('hidden'));
+      const destino = document.getElementById('seccion-' + idSeccion);
+      if (destino) destino.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      if (botonPresionado) botonPresionado.classList.add('active');
+    }
+  </script>
+
+  <script src="js/config.js"></script>
   <script src="js/api-client.js"></script>
   <script src="js/admin-grupos.js"></script>
   <script src="js/admin-asistencia.js"></script>
+  <script src="js/admin-resumen.js"></script>
 
 </body>
 </html>
