@@ -58,20 +58,20 @@
           </div>
         </button>
 
-        <!-- BLOQUE 2: EVALUACIÓN -->
-        <div class="nav-group-label">Evaluación</div>
-        <button class="nav-item" data-vista="calificaciones" onclick="navegarSeccion('calificaciones', this)">
-          💯 Calificaciones & Actas
-        </button>
-        <button class="nav-item" data-vista="catalogo" onclick="navegarSeccion('catalogo', this)">
-          📚 Catálogo de Tareas
-        </button>
-        <button class="nav-item" data-vista="evidencias" onclick="navegarSeccion('evidencias', this)">
-          📥 Repositorio de Evidencias
-        </button>
-        <button class="nav-item" data-vista="nueva-tarea" onclick="navegarSeccion('nueva-tarea', this)">
-          📝 Crear Nueva Tarea
-        </button>
+        <!-- BLOQUE: EVALUACIÓN -->
+<div class="sidebar-group-title">EVALUACIÓN</div>
+
+<button class="sidebar-btn" data-seccion="seccion-catalogo" onclick="cambiarVistaAdmin('catalogo')">
+    <span>📚</span> Catálogo de Tareas
+</button>
+
+<button class="sidebar-btn" data-seccion="seccion-evidencias" onclick="cambiarVistaAdmin('evidencias')">
+    <span>📥</span> Repositorio de Evidencias
+</button>
+
+<button class="sidebar-btn" data-seccion="seccion-calificaciones" onclick="cambiarVistaAdmin('calificaciones')">
+    <span>💯</span> Calificaciones & Actas
+</button>
 
         <!-- BLOQUE 3: INCIDENCIAS & SEGUIMIENTO -->
         <div class="nav-group-label">Incidencias & Seguimiento</div>
