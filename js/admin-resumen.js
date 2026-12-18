@@ -144,4 +144,3 @@ async function cargarResumenGeneral() {
     console.error("Error cargando Resumen General:", err);
   }
 }
-<script src="js/admin-catalogo.js"></script>
