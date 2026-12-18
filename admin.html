@@ -527,37 +527,71 @@
       <!-- ===================================================================
            SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
            =================================================================== -->
-      <section id="seccion-calificaciones" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>💯 Módulo: Calificaciones & Actas</h2>
-          <p>Matriz de ponderación docente (30% Tareas, 45% Examen, 10% Asistencia, 15% Participación) con exportación de actas.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
-        </div>
-      </section>
-
       <section id="seccion-catalogo" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>📚 Módulo: Catálogo de Tareas</h2>
-          <p>Control de actividades sincronizadas desde Google Classroom, fechas de cierre automático y barra de estado (Activa, Concluida, Reabierta).</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        <div class="glass-panel">
+          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem;">📚 Catálogo de Tareas</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
+                Control de actividades sincronizadas desde Google Classroom y estatus de entrega.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-cyber" onclick="sincronizarClassroomDesdePanel(this)">
+                🔄 Sincronizar con Classroom
+              </button>
+              <button class="btn-cyber-ghost" onclick="cargarCatalogoTareas(true)">
+                ↻ Recargar
+              </button>
+            </div>
+          </div>
+
+          <!-- BARRA DE FILTROS -->
+          <div style="display: flex; gap: 0.85rem; flex-wrap: wrap; background: rgba(10, 21, 37, 0.7); padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 1rem;">
+            <div style="min-width: 200px;">
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📘 Grupo</label>
+              <select id="filtro-grupo-catalogo" onchange="renderizarCatalogoTareas()"
+                      style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.8rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+                <option value="TODOS">Todos los grupos</option>
+              </select>
+            </div>
+
+            <div style="min-width: 200px;">
+              <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🚦 Estatus</label>
+              <select id="filtro-estatus-catalogo" onchange="renderizarCatalogoTareas()"
+                      style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.8rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
+                <option value="TODOS">Todos los estatus</option>
+                <option value="Activa">Activa</option>
+                <option value="Concluida">Concluida</option>
+                <option value="Reabierta">Reabierta</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- TABLA PRINCIPAL -->
+          <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 720px;">
+              <thead>
+                <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #ffffff;">
+                  <th style="padding: 10px 14px;">Actividad / Detalles</th>
+                  <th style="padding: 10px; text-align: center;">Grupo</th>
+                  <th style="padding: 10px; text-align: center;">Estatus actual</th>
+                  <th style="padding: 10px; text-align: center;">Cambiar estado</th>
+                  <th style="padding: 10px; text-align: center;">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-catalogo-general">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                    Pulsa "↻ Recargar" o entra desde el menú lateral para cargar las tareas.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <section id="seccion-evidencias" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>📥 Módulo: Repositorio de Evidencias</h2>
-          <p>Bandeja de revisión rápida de fotografías y documentos subidos por los estudiantes.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
-        </div>
-      </section>
-
-      <section id="seccion-nueva-tarea" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>📝 Módulo: Crear Nueva Tarea</h2>
-          <p>Formulario para publicar actividades adicionales o prácticas de clase por grupo.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
-        </div>
-      </section>
 
       <section id="seccion-incidencias" class="vista-seccion hidden">
         <div class="placeholder-module">
