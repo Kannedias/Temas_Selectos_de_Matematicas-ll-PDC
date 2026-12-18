@@ -632,13 +632,17 @@
        NAVEGACIÓN DE SECCIONES Y MÓDULOS JAVASCRIPT EN ORDEN ESTRICTO
        ======================================================================= -->
   <script>
-    function navegarSeccion(idSeccion, botonPresionado) {
+      function navegarSeccion(idSeccion, botonPresionado) {
       document.querySelectorAll('.vista-seccion').forEach(sec => sec.classList.add('hidden'));
       const destino = document.getElementById('seccion-' + idSeccion);
       if (destino) destino.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
       if (botonPresionado) botonPresionado.classList.add('active');
+
+      if (idSeccion === 'catalogo' && typeof window.cargarCatalogoTareas === 'function') {
+        window.cargarCatalogoTareas();
+      }
     }
   </script>
 
