@@ -698,10 +698,105 @@
            SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
            =================================================================== -->
       <section id="seccion-calificaciones" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>💯 Módulo: Calificaciones & Actas</h2>
-          <p>Matriz de ponderación docente (30% Tareas, 45% Examen, 10% Asistencia, 15% Participación) con exportación de actas.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        <div class="glass-panel">
+          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem;">💯 Calificaciones & Actas</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
+                Ponderaciones editables. Al alcanzar la meta de participaciones (1 intento = 1 pt), el alumno exenta con el porcentaje configurado.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-cyber-ghost" onclick="cargarModuloCalificaciones()">↻ Recargar</button>
+              <button class="btn-cyber" onclick="guardarCalificacionesParcial(this)">💾 Guardar Parcial</button>
+            </div>
+          </div>
+
+          <!-- TABLERO DE PONDERACIÓN EDITABLE (7 CASILLAS) -->
+          <div style="background: rgba(10, 21, 37, 0.72); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.85rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+              <strong style="font-size: 0.78rem; color: var(--cyan-soft); text-transform: uppercase;">⚙️ Ponderaciones del Parcial</strong>
+              <span id="calif-suma-ponderacion" style="font-size: 0.8rem; font-weight: 800; color: #34d399;">Suma: 100%</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.65rem;">
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Tareas (%)</label>
+                <input type="number" id="calif-peso-tareas" value="30" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Asistencia (%)</label>
+                <input type="number" id="calif-peso-asist" value="10" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Participación (%)</label>
+                <input type="number" id="calif-peso-part" value="15" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Examen (%)</label>
+                <input type="number" id="calif-peso-exam" value="45" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Exposición (%)</label>
+                <input type="number" id="calif-peso-expo" value="0" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Meta pts exentar</label>
+                <input type="number" id="calif-meta-pts" value="8" min="1" max="20" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">% Examen exento</label>
+                <input type="number" id="calif-pct-exento" value="80" min="0" max="100" oninput="recalcularTablaCalificaciones()"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              </div>
+            </div>
+          </div>
+
+          <!-- FILTROS DE GRUPO, PARCIAL Y BÚSQUEDA -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-bottom: 1rem;">
+            <select id="calif-filtro-grupo" onchange="cargarModuloCalificaciones()"
+                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+              <option value="TODOS">Todos los grupos</option>
+            </select>
+            <select id="calif-filtro-parcial" onchange="cargarModuloCalificaciones()"
+                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+              <option value="Parcial 1">Parcial 1</option>
+              <option value="Parcial 2">Parcial 2</option>
+              <option value="Parcial 3">Parcial 3</option>
+            </select>
+            <input type="text" id="calif-filtro-texto" onkeyup="recalcularTablaCalificaciones()" placeholder="🔍 Buscar alumno o matrícula..."
+                   style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+          </div>
+
+          <!-- TABLA DE CALIFICACIONES -->
+          <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 780px;">
+              <thead>
+                <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #fff;">
+                  <th style="padding: 10px;">Alumno</th>
+                  <th style="padding: 10px; text-align: center;">Tareas (Auto)</th>
+                  <th style="padding: 10px; text-align: center;">Asist. (Auto)</th>
+                  <th style="padding: 10px; text-align: center;">Part. (pts)</th>
+                  <th style="padding: 10px; text-align: center;">Examen (0–100)</th>
+                  <th style="padding: 10px; text-align: center;">Exposición</th>
+                  <th style="padding: 10px; text-align: center;">Final (1–10)</th>
+                  <th style="padding: 10px; text-align: center;">Final (0–100)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-calificaciones">
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                    Pulsa "↻ Recargar" o entra desde el menú lateral para cargar la matriz de calificaciones.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
