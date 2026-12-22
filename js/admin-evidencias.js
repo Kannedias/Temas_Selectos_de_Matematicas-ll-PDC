@@ -1,8 +1,11 @@
 /* =========================================================================
    SICAL v2 - MÓDULO REPOSITORIO DE EVIDENCIAS (js/admin-evidencias.js)
+   Con paginación de 10 / 20 / 50 registros
    ========================================================================= */
 
 window.evidenciasCache = [];
+window.eviPaginaActual = 1;
+window.eviTamanoPagina = 10;
 
 window.cargarRepositorioEvidencias = async function (forzar = false) {
   const tbody = document.getElementById("tbody-repositorio-evidencias");
@@ -18,6 +21,7 @@ window.cargarRepositorioEvidencias = async function (forzar = false) {
   try {
     const data = await SicalAPI.post("obtener_repositorio_evidencias");
     window.evidenciasCache = data.evidencias || [];
+    window.eviPaginaActual = 1;
     window.poblarFiltrosEvidencias();
     window.renderizarRepositorioEvidencias();
   } catch (err) {
@@ -47,9 +51,22 @@ window.poblarFiltrosEvidencias = function () {
   }
 };
 
-window.renderizarRepositorioEvidencias = function () {
+window.cambiarTamanoPaginaEvidencias = function (nuevoTamano) {
+  window.eviTamanoPagina = parseInt(nuevoTamano, 10) || 10;
+  window.eviPaginaActual = 1;
+  window.renderizarRepositorioEvidencias();
+};
+
+window.cambiarPaginaEvidencias = function (delta) {
+  window.eviPaginaActual += delta;
+  window.renderizarRepositorioEvidencias();
+};
+
+window.renderizarRepositorioEvidencias = function (resetearPagina = false) {
   const tbody = document.getElementById("tbody-repositorio-evidencias");
   if (!tbody) return;
+
+  if (resetearPagina) window.eviPaginaActual = 1;
 
   const fGrupo = document.getElementById("evi-filtro-grupo")?.value || "TODOS";
   const fActividad = document.getElementById("evi-filtro-actividad")?.value || "TODAS";
@@ -67,7 +84,27 @@ window.renderizarRepositorioEvidencias = function () {
     return okGrupo && okAct && okEst && okTxt;
   });
 
-  if (filtradas.length === 0) {
+  const total = filtradas.length;
+  const totalPaginas = Math.max(1, Math.ceil(total / window.eviTamanoPagina));
+  if (window.eviPaginaActual < 1) window.eviPaginaActual = 1;
+  if (window.eviPaginaActual > totalPaginas) window.eviPaginaActual = totalPaginas;
+
+  const inicio = (window.eviPaginaActual - 1) * window.eviTamanoPagina;
+  const fin = Math.min(inicio + window.eviTamanoPagina, total);
+  const paginaItems = filtradas.slice(inicio, fin);
+
+  // Actualizar controles de paginación
+  const infoEl = document.getElementById("evi-info-paginacion");
+  const pagEl = document.getElementById("evi-pagina-actual");
+  const btnPrev = document.getElementById("evi-btn-prev");
+  const btnNext = document.getElementById("evi-btn-next");
+
+  if (infoEl) infoEl.textContent = total === 0 ? "0 registros" : `Mostrando ${inicio + 1}–${fin} de ${total}`;
+  if (pagEl) pagEl.textContent = `Página ${window.eviPaginaActual} de ${totalPaginas}`;
+  if (btnPrev) btnPrev.disabled = window.eviPaginaActual <= 1;
+  if (btnNext) btnNext.disabled = window.eviPaginaActual >= totalPaginas;
+
+  if (paginaItems.length === 0) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No hay evidencias que coincidan con los filtros.</td></tr>`;
     return;
   }
@@ -79,7 +116,7 @@ window.renderizarRepositorioEvidencias = function () {
     "No Entregada"
   ];
 
-  tbody.innerHTML = filtradas.map(e => {
+  tbody.innerHTML = paginaItems.map(e => {
     const opts = estadosOpciones.map(est =>
       `<option value="${est}" ${(e.estado || "").toLowerCase() === est.toLowerCase() ? "selected" : ""}>${est}</option>`
     ).join("");
@@ -87,6 +124,8 @@ window.renderizarRepositorioEvidencias = function () {
     const linkBtn = e.archivoUrl
       ? `<a href="${e.archivoUrl}" target="_blank" rel="noopener noreferrer" class="btn-cyber-ghost" style="padding:4px 10px; font-size:0.76rem; text-decoration:none; display:inline-block;">📂 Abrir</a>`
       : `<span style="color:var(--text-muted); font-size:0.75rem;">Sin archivo</span>`;
+
+    const notaSegura = isNaN(parseFloat(e.calificacion)) ? "" : e.calificacion;
 
     return `
       <tr style="border-bottom:1px solid var(--border-glass);">
@@ -106,7 +145,7 @@ window.renderizarRepositorioEvidencias = function () {
           </select>
         </td>
         <td style="padding:10px; text-align:center;">
-          <input type="number" id="evi-cal-${e.filaFisica}" min="0" max="100" value="${e.calificacion}"
+          <input type="number" id="evi-cal-${e.filaFisica}" min="0" max="100" value="${notaSegura}"
                  placeholder="0-100"
                  style="width:72px; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 6px; border-radius:6px; font-size:0.8rem; text-align:center;">
         </td>
