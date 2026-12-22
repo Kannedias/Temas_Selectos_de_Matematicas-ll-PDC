@@ -668,6 +668,29 @@
               </tbody>
             </table>
           </div>
+          <!-- BARRA DE PAGINACIÓN -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; font-size: 0.8rem; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>Mostrar:</span>
+              <select id="evi-tamano-pagina" onchange="cambiarTamanoPaginaEvidencias(this.value)"
+                      style="background: #0f1d30; color: #fff; border: 1px solid var(--border-glass); padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span id="evi-info-paginacion">0 registros</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="evi-btn-prev" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaEvidencias(-1)">
+                ← Anterior
+              </button>
+              <span id="evi-pagina-actual" style="color: var(--cyan-soft); font-weight: 700;">Página 1 de 1</span>
+              <button id="evi-btn-next" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaEvidencias(1)">
+                Siguiente →
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
