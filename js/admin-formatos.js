@@ -1,6 +1,7 @@
 /* =========================================================================
    SICAL v2 - MÓDULO FORMATOS Y MACHOTES OFICIALES (js/admin-formatos.js)
    Generador prellenado para impresión / PDF: Carta Presencial y Modalidad Dual
+   (Dual: P1/P2 100% tareas • P3 70% tareas / 30% Proyecto Final)
    ========================================================================= */
 
 window.fmtAlumnosCache = [];
@@ -103,7 +104,8 @@ window.generarVistaPreviaFormato = function () {
         <thead>
           <tr style="background:#e2e8f0; color:#0f172a;">
             <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:left;">Rubro de Evaluación</th>
-            <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:center; width:110px;">Ponderación</th>
+            <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:center; width:110px;">Parciales 1 y 2</th>
+            <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:center; width:100px;">Parcial 3</th>
             <th style="border:1px solid #94a3b8; padding:6px 8px; text-align:left;">Criterios de Cumplimiento</th>
           </tr>
         </thead>
@@ -111,10 +113,18 @@ window.generarVistaPreviaFormato = function () {
           <tr>
             <td style="border:1px solid #94a3b8; padding:6px 8px;"><strong>Tareas, Evidencias y Retos Semanales</strong></td>
             <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>100%</strong></td>
-            <td style="border:1px solid #94a3b8; padding:6px 8px;">Entrega puntual de las <strong>2 actividades semanales</strong> asignadas en plataforma SICAL y Google Classroom (sin examen parcial escrito).</td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>70%</strong></td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px;">Entrega puntual de las <strong>2 actividades semanales</strong> asignadas en SICAL y Google Classroom.</td>
+          </tr>
+          <tr>
+            <td style="border:1px solid #94a3b8; padding:6px 8px;"><strong>Proyecto Final Integrador</strong></td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;">—</td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>30%</strong></td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px;">Entrega de cierre del semestre que integra los aprendizajes de la modalidad Dual.</td>
           </tr>
           <tr style="background:#f1f5f9;">
             <td style="border:1px solid #94a3b8; padding:6px 8px;"><strong>TOTAL DEL PARCIAL</strong></td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>100%</strong></td>
             <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>100%</strong></td>
             <td style="border:1px solid #94a3b8; padding:6px 8px;">Evaluación continua integral del periodo.</td>
           </tr>
@@ -137,7 +147,7 @@ window.generarVistaPreviaFormato = function () {
           <tr>
             <td style="border:1px solid #94a3b8; padding:6px 8px;"><strong>Examen Parcial</strong></td>
             <td style="border:1px solid #94a3b8; padding:6px 8px; text-align:center;"><strong>45%</strong></td>
-            <td style="border:1px solid #94a3b8; padding:6px 8px;">Evaluación escrita / práctica individual del periodo.</td>
+            <td style="border:1px solid #94a3b8; padding:6px 8px;">Evaluación escrita / práctica individual del periodo. <em>En el Parcial 3 podrá sustituirse por un Proyecto Final integrador.</em></td>
           </tr>
           <tr>
             <td style="border:1px solid #94a3b8; padding:6px 8px;"><strong>Tareas y Evidencias</strong></td>
