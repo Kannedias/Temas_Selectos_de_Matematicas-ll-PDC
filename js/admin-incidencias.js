@@ -203,6 +203,7 @@ window.renderizarTablaIncidencias = function (resetearPagina = false) {
         </td>
         <td style="padding:9px; font-weight:600; color:#e2e8f0;">${item.tipo}</td>
         <td style="padding:9px; color:var(--text-secondary); max-width:290px;">${item.descripcion}</td>
+        <td style="padding:9px; text-align:center; font-weight:700; color:${colorEst};">${item.estatus}</td>
         <td style="padding:9px; text-align:center; white-space:nowrap;">
           <select id="${selectId}" style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:4px 6px; border-radius:6px; font-size:0.76rem; margin-right:4px;">
             <option value="Activa" ${item.estatus === "Activa" ? "selected" : ""}>Activa</option>
