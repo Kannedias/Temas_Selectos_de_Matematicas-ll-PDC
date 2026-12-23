@@ -22,6 +22,8 @@ window.cargarModuloCalificaciones = async function () {
 
   try {
     const data = await SicalAPI.post("obtener_calificaciones_grupo", { grupo, parcial });
+     window.califConveniosMap = data.conveniosMap || {};
+     window.califDisciplinaMap = data.disciplinaMap || {};
 
     if (selGrupo && data.grupos && selGrupo.options.length <= 1) {
       selGrupo.innerHTML = `<option value="TODOS">Todos los grupos</option>` +
