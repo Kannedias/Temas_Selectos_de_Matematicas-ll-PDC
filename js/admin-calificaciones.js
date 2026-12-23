@@ -1,9 +1,11 @@
 /* =========================================================================
    SICAL v2 - MÓDULO CALIFICACIONES & ACTAS (js/admin-calificaciones.js)
-   Ponderación configurable + Regla de 8 pts (1 intento) para exentar al 80%
+   Ponderación configurable + Regla de 8 pts (1 intento) + Paginación 10/20/50
    ========================================================================= */
 
 window.califAlumnosCache = [];
+window.califPaginaActual = 1;
+window.califTamanoPagina = 10;
 
 window.cargarModuloCalificaciones = async function () {
   const tbody = document.getElementById("tbody-calificaciones");
@@ -14,12 +16,11 @@ window.cargarModuloCalificaciones = async function () {
   const grupo = selGrupo?.value || "TODOS";
   const parcial = selParcial?.value || "Parcial 1";
 
-  tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:1.5rem; color:var(--text-muted);">⏳ Cruzando tareas, asistencias y calificaciones previas...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">⏳ Cruzando tareas, asistencias y calificaciones previas...</td></tr>`;
 
   try {
     const data = await SicalAPI.post("obtener_calificaciones_grupo", { grupo, parcial });
 
-    // Poblar selector de grupos si aún está vacío o solo tiene "TODOS"
     if (selGrupo && data.grupos && selGrupo.options.length <= 1) {
       selGrupo.innerHTML = `<option value="TODOS">Todos los grupos</option>` +
         data.grupos.map(g => `<option value="${g}">Grupo ${g}</option>`).join("");
@@ -27,11 +28,23 @@ window.cargarModuloCalificaciones = async function () {
     }
 
     window.califAlumnosCache = data.alumnos || [];
-    window.recalcularTablaCalificaciones();
+    window.califPaginaActual = 1;
+    window.recalcularTablaCalificaciones(false);
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:1.5rem; color:#f87171;">❌ Error: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:#f87171;">❌ Error: ${err.message}</td></tr>`;
   }
+};
+
+window.cambiarTamanoPaginaCalif = function (nuevoTamano) {
+  window.califTamanoPagina = parseInt(nuevoTamano, 10) || 10;
+  window.califPaginaActual = 1;
+  window.recalcularTablaCalificaciones(false);
+};
+
+window.cambiarPaginaCalif = function (delta) {
+  window.califPaginaActual += delta;
+  window.recalcularTablaCalificaciones(false);
 };
 
 window.obtenerConfigCalificaciones = function () {
@@ -47,7 +60,9 @@ window.obtenerConfigCalificaciones = function () {
   const badgeSuma = document.getElementById("calif-suma-ponderacion");
   if (badgeSuma) {
     badgeSuma.textContent = `Suma: ${suma}%`;
-    badgeSuma.style.color = Math.abs(suma - 100) < 0.01 ? "#34d399" : "#f87171";
+    const ok = Math.abs(suma - 100) < 0.01;
+    badgeSuma.style.color = ok ? "#34d399" : "#f87171";
+    badgeSuma.style.background = ok ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.15)";
   }
 
   return { pTareas, pAsist, pPart, pExam, pExpo, metaPts, pctEx, suma };
@@ -60,18 +75,15 @@ window.calcularFilaAlumno = function (al, cfg) {
   const tareasAporte = (al.tareasProm100 / 100) * cfg.pTareas;
   const asistAporte  = (al.asistPct / 100) * cfg.pAsist;
 
-  // Regla de participación: si exenta = 100% del peso; si no = proporcional (pts / metaPts)
   const factorPart = exento ? 1 : Math.min(1, pts / cfg.metaPts);
   const partAporte = factorPart * cfg.pPart;
 
-  // Regla de examen: si exenta = % examen al exentar (ej. 80%); si no = nota manual 0-100
   const notaExamNum = parseFloat(al.examenNota);
   const examNotaBase = exento
     ? (isNaN(notaExamNum) ? cfg.pctEx : Math.max(cfg.pctEx, notaExamNum))
     : (isNaN(notaExamNum) ? 0 : notaExamNum);
   const examAporte = (examNotaBase / 100) * cfg.pExam;
 
-  // Exposición opcional (solo aporta si su peso > 0)
   const notaExpoNum = parseFloat(al.expoNota);
   const expoAporte = cfg.pExpo > 0 && !isNaN(notaExpoNum)
     ? (notaExpoNum / 100) * cfg.pExpo
@@ -91,9 +103,11 @@ window.calcularFilaAlumno = function (al, cfg) {
   };
 };
 
-window.recalcularTablaCalificaciones = function () {
+window.recalcularTablaCalificaciones = function (resetearPagina = false) {
   const tbody = document.getElementById("tbody-calificaciones");
   if (!tbody) return;
+
+  if (resetearPagina) window.califPaginaActual = 1;
 
   const cfg = window.obtenerConfigCalificaciones();
   const filtroTxt = (document.getElementById("calif-filtro-texto")?.value || "").trim().toLowerCase();
@@ -104,12 +118,31 @@ window.recalcularTablaCalificaciones = function () {
     al.matricula.toLowerCase().includes(filtroTxt)
   );
 
-  if (lista.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No hay alumnos para mostrar.</td></tr>`;
+  const total = lista.length;
+  const totalPaginas = Math.max(1, Math.ceil(total / window.califTamanoPagina));
+  if (window.califPaginaActual < 1) window.califPaginaActual = 1;
+  if (window.califPaginaActual > totalPaginas) window.califPaginaActual = totalPaginas;
+
+  const inicio = (window.califPaginaActual - 1) * window.califTamanoPagina;
+  const fin = Math.min(inicio + window.califTamanoPagina, total);
+  const paginaItems = lista.slice(inicio, fin);
+
+  const infoEl = document.getElementById("calif-info-paginacion");
+  const pagEl  = document.getElementById("calif-pagina-actual");
+  const btnPrev = document.getElementById("calif-btn-prev");
+  const btnNext = document.getElementById("calif-btn-next");
+
+  if (infoEl) infoEl.textContent = total === 0 ? "0 registros" : `Mostrando ${inicio + 1}–${fin} de ${total}`;
+  if (pagEl) pagEl.textContent = `Página ${window.califPaginaActual} de ${totalPaginas}`;
+  if (btnPrev) btnPrev.disabled = window.califPaginaActual <= 1;
+  if (btnNext) btnNext.disabled = window.califPaginaActual >= totalPaginas;
+
+  if (paginaItems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No hay alumnos para mostrar.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = lista.map(al => {
+  tbody.innerHTML = paginaItems.map(al => {
     const r = window.calcularFilaAlumno(al, cfg);
     const badgeEx = r.exento
       ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:700;">🏆 Exento (${cfg.pctEx}%)</span>`
@@ -165,7 +198,7 @@ window.actualizarValorCalif = function (matricula, campo, valor) {
   const al = window.califAlumnosCache.find(x => x.matricula === matricula);
   if (!al) return;
   al[campo] = valor;
-  window.recalcularTablaCalificaciones();
+  window.recalcularTablaCalificaciones(false);
 };
 
 window.guardarCalificacionesParcial = async function (btn) {
