@@ -838,7 +838,7 @@
   <!-- =======================================================================
        NAVEGACIÓN DE SECCIONES Y MÓDULOS JAVASCRIPT EN ORDEN ESTRICTO
        ======================================================================= -->
-  <script>
+<script>
     function navegarSeccion(idSeccion, botonPresionado) {
       document.querySelectorAll('.vista-seccion').forEach(sec => sec.classList.add('hidden'));
       const destino = document.getElementById('seccion-' + idSeccion);
@@ -852,6 +852,9 @@
       }
       if (idSeccion === 'evidencias' && typeof window.cargarRepositorioEvidencias === 'function') {
         window.cargarRepositorioEvidencias();
+      }
+      if (idSeccion === 'calificaciones' && typeof window.cargarModuloCalificaciones === 'function') {
+        window.cargarModuloCalificaciones();
       }
     }
   </script>
