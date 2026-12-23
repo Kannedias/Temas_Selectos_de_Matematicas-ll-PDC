@@ -1031,10 +1031,141 @@
       </section>
 
       <section id="seccion-convenios" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>🤝 Módulo: Convenios & Acuerdos (Escala Reducida)</h2>
-          <p>Gestión de prórrogas excepcionales para entregas extemporáneas y alumnos en modalidad Dual con techo de calificación ajustado (50%).</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        <div class="glass-panel">
+          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem;">🤝 Convenios & Acuerdos (Escala Reducida)</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
+                Control de prórrogas extemporáneas y convenios académicos (tope del 50% y seguimiento por solicitud de padre o tutor).
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-cyber-ghost" onclick="cargarModuloConvenios()">↻ Recargar</button>
+              <button class="btn-cyber" onclick="document.getElementById('form-nuevo-convenio').classList.toggle('hidden')">
+                + Nuevo Convenio
+              </button>
+            </div>
+          </div>
+
+          <!-- FORMULARIO COLAPSABLE DE NUEVO CONVENIO -->
+          <div id="form-nuevo-convenio" class="hidden" style="background: rgba(10, 21, 37, 0.78); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+            <h4 style="font-size: 0.9rem; color: var(--cyan-soft); margin-bottom: 0.75rem;">📝 Registrar Convenio Académico</h4>
+            <div id="conv-alerta-previo" class="hidden" style="background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; padding: 0.55rem 0.85rem; border-radius: 6px; margin-bottom: 0.75rem; font-size: 0.8rem; font-weight: 600;"></div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;">
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Grupo</label>
+                <select id="conv-grupo" onchange="filtrarAlumnosConvenio()"
+                        style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                  <option value="">-- Selecciona Grupo --</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Alumno</label>
+                <select id="conv-alumno" onchange="verificarConvenioPrevioAlumno()"
+                        style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                  <option value="">-- Primero elige grupo --</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Fecha</label>
+                <input type="date" id="conv-fecha"
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.44rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Parcial</label>
+                <select id="conv-parcial"
+                        style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                  <option value="Parcial 1">Parcial 1</option>
+                  <option value="Parcial 2">Parcial 2</option>
+                  <option value="Parcial 3">Parcial 3</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Tope de Calificación</label>
+                <select id="conv-techo"
+                        style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                  <option value="50%" selected>50% (Regla oficial)</option>
+                  <option value="60%">60%</option>
+                  <option value="70%">70%</option>
+                  <option value="80%">80%</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Padre / Tutor (Opcional)</label>
+                <input type="text" id="conv-tutor" placeholder="Nombre de quien solicita..."
+                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Compromisos y Motivo del Convenio</label>
+                <textarea id="conv-compromiso" rows="2" placeholder="Describe actividades extemporáneas autorizadas, fecha límite y acuerdo de cero reincidencias..."
+                          style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.5rem 0.65rem; border-radius:6px; font-size:0.82rem; resize:vertical;"></textarea>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:0.75rem;">
+              <button class="btn-cyber-ghost" onclick="document.getElementById('form-nuevo-convenio').classList.add('hidden')">Cancelar</button>
+              <button class="btn-cyber" onclick="guardarConvenioDocente(this)">💾 Guardar Convenio</button>
+            </div>
+          </div>
+
+          <!-- FILTROS -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-bottom: 1rem;">
+            <select id="conv-filtro-grupo" onchange="renderizarTablaConvenios(true)"
+                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+              <option value="TODOS">Todos los grupos</option>
+            </select>
+            <select id="conv-filtro-estatus" onchange="renderizarTablaConvenios(true)"
+                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+              <option value="TODOS">Todos los estatus</option>
+              <option value="Activa">Activa</option>
+              <option value="Resuelta">Resuelta</option>
+              <option value="Cerrada">Cerrada</option>
+            </select>
+            <input type="text" id="conv-filtro-texto" onkeyup="renderizarTablaConvenios(true)" placeholder="🔍 Buscar alumno, matrícula o acuerdo..."
+                   style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
+          </div>
+
+          <!-- TABLA PRINCIPAL -->
+          <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 800px;">
+              <thead>
+                <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #fff;">
+                  <th style="padding: 10px;">Fecha</th>
+                  <th style="padding: 10px;">Alumno / Grupo</th>
+                  <th style="padding: 10px;">Tipo</th>
+                  <th style="padding: 10px;">Acuerdo / Tope</th>
+                  <th style="padding: 10px; text-align: center;">Estatus</th>
+                  <th style="padding: 10px; text-align: center;">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-convenios">
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
+                    Pulsa "↻ Recargar" o entra desde el menú lateral para cargar los convenios.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- BARRA DE PAGINACIÓN -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; font-size: 0.8rem; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>Mostrar:</span>
+              <select id="conv-tamano-pagina" onchange="cambiarTamanoPaginaConv(this.value)"
+                      style="background: #0f1d30; color: #fff; border: 1px solid var(--border-glass); padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span id="conv-info-paginacion">0 registros</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="conv-btn-prev" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaConv(-1)">← Anterior</button>
+              <span id="conv-pagina-actual" style="color: var(--cyan-soft); font-weight: 700;">Página 1 de 1</span>
+              <button id="conv-btn-next" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaConv(1)">Siguiente →</button>
+            </div>
+          </div>
         </div>
       </section>
 
