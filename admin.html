@@ -1170,10 +1170,72 @@
       </section>
 
       <section id="seccion-formatos" class="vista-seccion hidden">
-        <div class="placeholder-module">
-          <h2>📄 Módulo: Formatos y Machotes Oficiales</h2>
-          <p>Generador de Carta Compromiso y Acuerdo de Método de Evaluación para alumnos en modalidad Presencial y Dual, con prellenado de matrícula y exportación lista para firma.</p>
-          <button class="btn-cyber" onclick="navegarSeccion('resumen', document.querySelector('[data-vista=resumen]'))">⬅ Volver al Resumen General</button>
+        <div class="glass-panel">
+          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.15rem;">📄 Formatos y Machotes Oficiales</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
+                Genera cartas de enterado y acuerdos prellenados (Presencial y Modalidad Dual) listos para imprimir o guardar como PDF.
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-cyber-ghost" onclick="generarVistaPreviaFormato()">↻ Actualizar Vista</button>
+              <button class="btn-cyber" onclick="imprimirFormatoOficial()">🖨️ Imprimir / Guardar PDF</button>
+            </div>
+          </div>
+
+          <!-- CONTROLES DE PRELLENADO -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; background: rgba(10, 21, 37, 0.72); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.9rem; margin-bottom: 1.1rem;">
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Grupo</label>
+              <select id="fmt-grupo" onchange="filtrarAlumnosFormato()"
+                      style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                <option value="">-- Selecciona Grupo --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Alumno</label>
+              <select id="fmt-alumno" onchange="autoseleccionarTipoFormato()"
+                      style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                <option value="">-- Primero elige grupo --</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Tipo de Formato</label>
+              <select id="fmt-tipo" onchange="generarVistaPreviaFormato()"
+                      style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+                <option value="Presencial">Carta Presencial (45/30/15/10)</option>
+                <option value="Dual">Acuerdo Modalidad Dual (100%)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Fecha del Documento</label>
+              <input type="date" id="fmt-fecha" onchange="generarVistaPreviaFormato()"
+                     style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.44rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Periodo Escolar</label>
+              <input type="text" id="fmt-periodo" value="2026-2" oninput="generarVistaPreviaFormato()"
+                     style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Módulo / Asignatura</label>
+              <input type="text" id="fmt-modulo" placeholder="Ej. Pensamiento Matemático..." oninput="generarVistaPreviaFormato()"
+                     style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Docente Titular</label>
+              <input type="text" id="fmt-docente" value="Prof. Juan Luis" oninput="generarVistaPreviaFormato()"
+                     style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.65rem; border-radius:6px; font-size:0.82rem;">
+            </div>
+          </div>
+
+          <!-- VISTA PREVIA EN HOJA BLANCA -->
+          <div id="fmt-vista-previa" style="max-width: 820px; margin: 0 auto;">
+            <div style="text-align:center; padding:2rem; color:var(--text-muted); border:1px dashed var(--border-glass); border-radius:10px;">
+              Selecciona un <strong>Grupo</strong> y un <strong>Alumno</strong> arriba para generar el formato prellenado.
+            </div>
+          </div>
         </div>
       </section>
 
