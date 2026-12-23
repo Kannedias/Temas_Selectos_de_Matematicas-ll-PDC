@@ -712,49 +712,63 @@
             </div>
           </div>
 
-          <!-- TABLERO DE PONDERACIÓN EDITABLE (7 CASILLAS) -->
-          <div style="background: rgba(10, 21, 37, 0.72); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.85rem; margin-bottom: 1rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
-              <strong style="font-size: 0.78rem; color: var(--cyan-soft); text-transform: uppercase;">⚙️ Ponderaciones del Parcial</strong>
-              <span id="calif-suma-ponderacion" style="font-size: 0.8rem; font-weight: 800; color: #34d399;">Suma: 100%</span>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.65rem;">
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Tareas (%)</label>
-                <input type="number" id="calif-peso-tareas" value="30" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+          <!-- TABLERO DE PONDERACIÓN COMPACTO (2 TARJETAS) -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
+            
+            <!-- TARJETA 1: RUBROS DEL PARCIAL -->
+            <div style="background: rgba(10, 21, 37, 0.72); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+                <strong style="font-size: 0.76rem; color: var(--cyan-soft); text-transform: uppercase;">⚙️ Rubros del Parcial</strong>
+                <span id="calif-suma-ponderacion" style="font-size: 0.78rem; font-weight: 800; color: #34d399; background: rgba(16,185,129,0.12); padding: 2px 8px; border-radius: 99px;">Suma: 100%</span>
               </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Asistencia (%)</label>
-                <input type="number" id="calif-peso-asist" value="10" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Participación (%)</label>
-                <input type="number" id="calif-peso-part" value="15" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Examen (%)</label>
-                <input type="number" id="calif-peso-exam" value="45" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Exposición (%)</label>
-                <input type="number" id="calif-peso-expo" value="0" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">Meta pts exentar</label>
-                <input type="number" id="calif-meta-pts" value="8" min="1" max="20" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.68rem; color:var(--text-muted); margin-bottom:3px;">% Examen exento</label>
-                <input type="number" id="calif-pct-exento" value="80" min="0" max="100" oninput="recalcularTablaCalificaciones()"
-                       style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 7px; border-radius:6px; font-size:0.82rem;">
+              <div style="display: grid; grid-template-columns: repeat(5, minmax(56px, 1fr)); gap: 0.5rem;">
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Tareas</label>
+                  <input type="number" id="calif-peso-tareas" value="30" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Asist.</label>
+                  <input type="number" id="calif-peso-asist" value="10" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Part.</label>
+                  <input type="number" id="calif-peso-part" value="15" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Examen</label>
+                  <input type="number" id="calif-peso-exam" value="45" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Expo.</label>
+                  <input type="number" id="calif-peso-expo" value="0" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
               </div>
             </div>
+
+            <!-- TARJETA 2: REGLA DE EXENCIÓN -->
+            <div style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 0.85rem;">
+              <div style="margin-bottom: 0.65rem;">
+                <strong style="font-size: 0.76rem; color: #34d399; text-transform: uppercase;">🏆 Regla de Exención (1 intento = 1 pt)</strong>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px;">Meta pts para exentar</label>
+                  <input type="number" id="calif-meta-pts" value="8" min="1" max="20" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid rgba(16,185,129,0.35); padding:5px 7px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px;">% Examen al exentar</label>
+                  <input type="number" id="calif-pct-exento" value="80" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
+                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid rgba(16,185,129,0.35); padding:5px 7px; border-radius:6px; font-size:0.82rem; text-align:center;">
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <!-- FILTROS DE GRUPO, PARCIAL Y BÚSQUEDA -->
@@ -796,6 +810,29 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+          <!-- BARRA DE PAGINACIÓN CALIFICACIONES -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; font-size: 0.8rem; color: var(--text-secondary);">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>Mostrar:</span>
+              <select id="calif-tamano-pagina" onchange="cambiarTamanoPaginaCalif(this.value)"
+                      style="background: #0f1d30; color: #fff; border: 1px solid var(--border-glass); padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+              <span id="calif-info-paginacion">0 registros</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button id="calif-btn-prev" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaCalif(-1)">
+                ← Anterior
+              </button>
+              <span id="calif-pagina-actual" style="color: var(--cyan-soft); font-weight: 700;">Página 1 de 1</span>
+              <button id="calif-btn-next" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaCalif(1)">
+                Siguiente →
+              </button>
+            </div>
           </div>
         </div>
       </section>
