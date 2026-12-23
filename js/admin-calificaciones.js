@@ -1,6 +1,6 @@
 /* =========================================================================
    SICAL v2 - MÓDULO CALIFICACIONES & ACTAS (js/admin-calificaciones.js)
-   Ponderación configurable + Regla de 8 pts (1 intento) + Paginación 10/20/50
+   Ponderación configurable + Regla de 8 pts (1 intento) + Alertas Convenio/Disciplina
    ========================================================================= */
 
 window.califAlumnosCache = [];
@@ -22,8 +22,8 @@ window.cargarModuloCalificaciones = async function () {
 
   try {
     const data = await SicalAPI.post("obtener_calificaciones_grupo", { grupo, parcial });
-     window.califConveniosMap = data.conveniosMap || {};
-     window.califDisciplinaMap = data.disciplinaMap || {};
+    window.califConveniosMap = data.conveniosMap || {};
+    window.califDisciplinaMap = data.disciplinaMap || {};
 
     if (selGrupo && data.grupos && selGrupo.options.length <= 1) {
       selGrupo.innerHTML = `<option value="TODOS">Todos los grupos</option>` +
@@ -76,6 +76,11 @@ window.calcularFilaAlumno = function (al, cfg) {
   const pts = Math.max(0, parseFloat(al.partPts) || 0);
   const exento = pts >= cfg.metaPts;
 
+  const topeConvenio = (window.califConveniosMap[al.matricula] !== undefined)
+    ? window.califConveniosMap[al.matricula]
+    : null;
+  const factorConvenio = topeConvenio !== null ? (topeConvenio / 100) : 1;
+
   const tareasAporte = (al.tareasProm100 / 100) * cfg.pTareas;
   const asistAporte  = (al.asistPct / 100) * cfg.pAsist;
 
@@ -86,7 +91,7 @@ window.calcularFilaAlumno = function (al, cfg) {
   const examNotaBase = exento
     ? (isNaN(notaExamNum) ? cfg.pctEx : Math.max(cfg.pctEx, notaExamNum))
     : (isNaN(notaExamNum) ? 0 : notaExamNum);
-  const examAporte = (examNotaBase / 100) * cfg.pExam;
+  const examAporte = ((examNotaBase * factorConvenio) / 100) * cfg.pExam;
 
   const notaExpoNum = parseFloat(al.expoNota);
   const expoAporte = cfg.pExpo > 0 && !isNaN(notaExpoNum)
@@ -103,7 +108,8 @@ window.calcularFilaAlumno = function (al, cfg) {
     examAporte: Math.round((examAporte + expoAporte) * 10) / 10,
     total100,
     total10,
-    exento
+    exento,
+    topeConvenio
   };
 };
 
@@ -148,6 +154,15 @@ window.recalcularTablaCalificaciones = function (resetearPagina = false) {
 
   tbody.innerHTML = paginaItems.map(al => {
     const r = window.calcularFilaAlumno(al, cfg);
+    const repDisciplina = window.califDisciplinaMap[al.matricula] || 0;
+
+    let etiquetaAlerta = "";
+    if (r.topeConvenio !== null) {
+      etiquetaAlerta = `<div style="margin-top:3px;"><span style="background:rgba(245,158,11,0.2); color:#fcd34d; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:700;">🤝 Convenio (máx ${r.topeConvenio}%)</span></div>`;
+    } else if (repDisciplina >= 3) {
+      etiquetaAlerta = `<div style="margin-top:3px;"><span style="background:rgba(239,68,68,0.22); color:#fca5a5; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:700;">🚫 ${repDisciplina} reportes (Sin derecho)</span></div>`;
+    }
+
     const badgeEx = r.exento
       ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:700;">🏆 Exento (${cfg.pctEx}%)</span>`
       : `<span style="color:var(--text-muted); font-size:0.7rem;">${al.partPts || 0}/${cfg.metaPts} pts</span>`;
@@ -159,6 +174,7 @@ window.recalcularTablaCalificaciones = function (resetearPagina = false) {
         <td style="padding:9px 10px;">
           <strong style="color:#fff;">${al.nombre}</strong><br>
           <small style="color:var(--cyan-soft); font-family:monospace;">${al.matricula} • G-${al.grupo}</small>
+          ${etiquetaAlerta}
         </td>
         <td style="padding:9px; text-align:center;">
           <strong>${(al.tareasProm100 / 10).toFixed(1)}</strong><br>
