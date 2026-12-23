@@ -228,18 +228,26 @@ window.abrirModalEditarIncidencia = function (filaFisica) {
   const item = window.incCache.find(x => x.filaFisica === filaFisica);
   if (!item) return;
 
+  // Detecta si la descripción ya trae un prefijo como [Justifica Falta]
+  let impactoActual = "Sin Impacto";
+  let descLimpia = item.descripcion || "";
+  const match = descLimpia.match(/^\[(Sin Impacto|Justifica Falta|Cuenta como Falta)\]\s*/i);
+  if (match) {
+    impactoActual = match[1];
+    descLimpia = descLimpia.slice(match[0].length);
+  }
+
   document.getElementById("edit-inc-fila").value = item.filaFisica;
   document.getElementById("edit-inc-alumno-info").textContent = `${item.nombre} (${item.matricula} • G-${item.grupo})`;
   document.getElementById("edit-inc-fecha").value = item.fecha;
   document.getElementById("edit-inc-tipo").value = item.tipo;
   document.getElementById("edit-inc-estatus").value = item.estatus;
-  document.getElementById("edit-inc-descripcion").value = item.descripcion;
 
+  const selImpacto = document.getElementById("edit-inc-impacto");
+  if (selImpacto) selImpacto.value = impactoActual;
+
+  document.getElementById("edit-inc-descripcion").value = descLimpia;
   document.getElementById("modal-editar-incidencia")?.classList.remove("hidden");
-};
-
-window.cerrarModalEditarIncidencia = function () {
-  document.getElementById("modal-editar-incidencia")?.classList.add("hidden");
 };
 
 window.guardarEdicionIncidencia = async function (btn) {
@@ -247,12 +255,15 @@ window.guardarEdicionIncidencia = async function (btn) {
   const fecha       = document.getElementById("edit-inc-fecha").value;
   const tipo        = document.getElementById("edit-inc-tipo").value;
   const estatus     = document.getElementById("edit-inc-estatus").value;
-  const descripcion = (document.getElementById("edit-inc-descripcion").value || "").trim();
+  const impacto     = document.getElementById("edit-inc-impacto")?.value || "Sin Impacto";
+  const descBase    = (document.getElementById("edit-inc-descripcion").value || "").trim();
 
-  if (!filaFisica || !fecha || !descripcion) {
+  if (!filaFisica || !fecha || !descBase) {
     alert("⚠️ Completa la fecha y la descripción antes de guardar.");
     return;
   }
+
+  const descripcion = `[${impacto}] ${descBase}`;
 
   const txtOrig = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "⏳ Guardando..."; }
