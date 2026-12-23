@@ -613,7 +613,7 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; background: rgba(10, 21, 37, 0.7); padding: 0.8rem; border-radius: 10px; border: 1px solid var(--border-glass); margin-bottom: 1rem;">
             <div>
               <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📘 Grupo</label>
-              <select id="evi-filtro-grupo" onchange="renderizarRepositorioEvidencias()"
+              <select id="evi-filtro-grupo" onchange="renderizarRepositorioEvidencias(true)"
                       style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
                 <option value="TODOS">Todos los grupos</option>
               </select>
@@ -621,7 +621,7 @@
 
             <div>
               <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">📚 Actividad</label>
-              <select id="evi-filtro-actividad" onchange="renderizarRepositorioEvidencias()"
+              <select id="evi-filtro-actividad" onchange="renderizarRepositorioEvidencias(true)"
                       style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
                 <option value="TODAS">Todas las actividades</option>
               </select>
@@ -629,7 +629,7 @@
 
             <div>
               <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🚦 Estatus</label>
-              <select id="evi-filtro-estado" onchange="renderizarRepositorioEvidencias()"
+              <select id="evi-filtro-estado" onchange="renderizarRepositorioEvidencias(true)"
                       style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
                 <option value="TODOS">Todos los estatus</option>
                 <option value="Pendiente de Revisión">Pendiente de Revisión</option>
@@ -641,7 +641,7 @@
 
             <div>
               <label style="display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">🔍 Buscar</label>
-              <input type="text" id="evi-filtro-texto" onkeyup="renderizarRepositorioEvidencias()" placeholder="Alumno, matrícula o tarea..."
+              <input type="text" id="evi-filtro-texto" onkeyup="renderizarRepositorioEvidencias(true)" placeholder="Alumno, matrícula o tarea..."
                      style="width: 100%; background: #0f1d30; border: 1px solid var(--border-glass); color: var(--text-primary); padding: 0.48rem 0.7rem; border-radius: 6px; font-size: 0.82rem; outline: none;">
             </div>
           </div>
