@@ -203,19 +203,69 @@ window.renderizarTablaIncidencias = function (resetearPagina = false) {
         </td>
         <td style="padding:9px; font-weight:600; color:#e2e8f0;">${item.tipo}</td>
         <td style="padding:9px; color:var(--text-secondary); max-width:290px;">${item.descripcion}</td>
-        <td style="padding:9px; text-align:center; font-weight:700; color:${colorEst};">${item.estatus}</td>
         <td style="padding:9px; text-align:center; white-space:nowrap;">
           <select id="${selectId}" style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:4px 6px; border-radius:6px; font-size:0.76rem; margin-right:4px;">
             <option value="Activa" ${item.estatus === "Activa" ? "selected" : ""}>Activa</option>
             <option value="Resuelta" ${item.estatus === "Resuelta" ? "selected" : ""}>Resuelta</option>
             <option value="Cerrada" ${item.estatus === "Cerrada" ? "selected" : ""}>Cerrada</option>
           </select>
-          <button class="btn-cyber-ghost" style="padding:4px 8px; font-size:0.74rem;"
+          <button class="btn-cyber-ghost" style="padding:4px 8px; font-size:0.74rem; margin-right:4px;"
                   onclick="cambiarEstatusIncidencia(${item.filaFisica}, '${selectId}', this)">
             Guardar
+          </button>
+          <button class="btn-cyber-ghost" style="padding:4px 8px; font-size:0.74rem; color:var(--cyan-soft);"
+                  onclick="abrirModalEditarIncidencia(${item.filaFisica})">
+            ✏️ Editar
           </button>
         </td>
       </tr>
     `;
   }).join("");
+};
+
+window.abrirModalEditarIncidencia = function (filaFisica) {
+  const item = window.incCache.find(x => x.filaFisica === filaFisica);
+  if (!item) return;
+
+  document.getElementById("edit-inc-fila").value = item.filaFisica;
+  document.getElementById("edit-inc-alumno-info").textContent = `${item.nombre} (${item.matricula} • G-${item.grupo})`;
+  document.getElementById("edit-inc-fecha").value = item.fecha;
+  document.getElementById("edit-inc-tipo").value = item.tipo;
+  document.getElementById("edit-inc-estatus").value = item.estatus;
+  document.getElementById("edit-inc-descripcion").value = item.descripcion;
+
+  document.getElementById("modal-editar-incidencia")?.classList.remove("hidden");
+};
+
+window.cerrarModalEditarIncidencia = function () {
+  document.getElementById("modal-editar-incidencia")?.classList.add("hidden");
+};
+
+window.guardarEdicionIncidencia = async function (btn) {
+  const filaFisica  = parseInt(document.getElementById("edit-inc-fila").value, 10);
+  const fecha       = document.getElementById("edit-inc-fecha").value;
+  const tipo        = document.getElementById("edit-inc-tipo").value;
+  const estatus     = document.getElementById("edit-inc-estatus").value;
+  const descripcion = (document.getElementById("edit-inc-descripcion").value || "").trim();
+
+  if (!filaFisica || !fecha || !descripcion) {
+    alert("⚠️ Completa la fecha y la descripción antes de guardar.");
+    return;
+  }
+
+  const txtOrig = btn ? btn.innerText : "";
+  if (btn) { btn.disabled = true; btn.innerText = "⏳ Guardando..."; }
+
+  try {
+    const res = await SicalAPI.post("editar_incidencia", {
+      filaFisica, fecha, tipo, descripcion, estatus
+    });
+    alert("✅ " + res.mensaje);
+    window.cerrarModalEditarIncidencia();
+    await window.cargarModuloIncidencias();
+  } catch (err) {
+    alert("❌ Error al actualizar: " + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerText = txtOrig; }
+  }
 };
