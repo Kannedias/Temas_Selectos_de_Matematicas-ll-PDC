@@ -968,6 +968,57 @@
             </div>
           </div>
         </div>
+        <!-- MODAL PARA EDITAR INCIDENCIA -->
+        <div id="modal-editar-incidencia" class="hidden" style="position: fixed; inset: 0; background: rgba(2, 8, 20, 0.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+          <div class="glass-panel" style="max-width: 480px; width: 100%; border: 1px solid var(--border-glass);">
+            <div class="panel-title-row">
+              <h4 style="color: var(--cyan-soft); font-size: 1rem;">✏️ Editar Incidencia</h4>
+              <button onclick="cerrarModalEditarIncidencia()" style="background: transparent; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer;">✕</button>
+            </div>
+            <p id="edit-inc-alumno-info" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.9rem;">Alumno</p>
+            <input type="hidden" id="edit-inc-fila">
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+                <div>
+                  <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">Fecha</label>
+                  <input type="date" id="edit-inc-fecha" style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem; border-radius:6px; font-size:0.82rem;">
+                </div>
+                <div>
+                  <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">Estatus</label>
+                  <select id="edit-inc-estatus" style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem; border-radius:6px; font-size:0.82rem;">
+                    <option value="Activa">Activa</option>
+                    <option value="Resuelta">Resuelta</option>
+                    <option value="Cerrada">Cerrada</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">Categoría</label>
+                <select id="edit-inc-tipo" style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem; border-radius:6px; font-size:0.82rem;">
+                  <option value="Disciplina / Conducta">Disciplina / Conducta</option>
+                  <option value="Salud / Enfermedad">Salud / Enfermedad</option>
+                  <option value="Justificada (Médico)">Justificada (Médico)</option>
+                  <option value="Justificada (Plantel)">Justificada (Plantel)</option>
+                  <option value="Falta injustificada">Falta injustificada</option>
+                  <option value="Convenio / Acuerdo">Convenio / Acuerdo</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:4px;">Descripción / Acuerdos</label>
+                <textarea id="edit-inc-descripcion" rows="3" style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.5rem; border-radius:6px; font-size:0.82rem; resize:vertical;"></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:0.5rem;">
+                <button class="btn-cyber-ghost" onclick="cerrarModalEditarIncidencia()">Cancelar</button>
+                <button class="btn-cyber" onclick="guardarEdicionIncidencia(this)">💾 Guardar Cambios</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="seccion-convenios" class="vista-seccion hidden">
