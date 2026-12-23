@@ -250,6 +250,10 @@ window.abrirModalEditarIncidencia = function (filaFisica) {
   document.getElementById("modal-editar-incidencia")?.classList.remove("hidden");
 };
 
+window.cerrarModalEditarIncidencia = function () {
+  document.getElementById("modal-editar-incidencia")?.classList.add("hidden");
+};
+
 window.guardarEdicionIncidencia = async function (btn) {
   const filaFisica  = parseInt(document.getElementById("edit-inc-fila").value, 10);
   const fecha       = document.getElementById("edit-inc-fecha").value;
