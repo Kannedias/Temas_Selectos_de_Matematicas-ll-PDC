@@ -6,6 +6,8 @@
 window.califAlumnosCache = [];
 window.califPaginaActual = 1;
 window.califTamanoPagina = 10;
+window.califConveniosMap = {};
+window.califDisciplinaMap = {};
 
 window.cargarModuloCalificaciones = async function () {
   const tbody = document.getElementById("tbody-calificaciones");
