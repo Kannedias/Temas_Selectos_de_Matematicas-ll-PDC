@@ -1370,6 +1370,9 @@
       if (idSeccion === 'formatos' && typeof window.cargarModuloFormatos === 'function') {
         window.cargarModuloFormatos();
       }
+      if (idSeccion === 'automatizacion' && typeof window.cargarModuloAutomatizacion === 'function') {
+        window.cargarModuloAutomatizacion();
+      }
     }
   </script>
 
@@ -1384,6 +1387,7 @@
   <script src="js/admin-incidencias.js"></script>
   <script src="js/admin-convenios.js"></script>
   <script src="js/admin-formatos.js"></script>
+  <script src="js/admin-automatizacion.js"></script>
 
 </body>
 </html>
