@@ -1091,3 +1091,494 @@ html, body {
   .auto-connectors-svg { display: none; }
   .auto-policies-bar { grid-template-columns: 1fr; }
 }
+/* =========================================================================
+   MÓDULO CALIFICACIONES & ACTAS — LAYOUT ASIMÉTRICO 72% / 28%
+   ========================================================================= */
+.calif-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.55fr) minmax(280px, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.calif-panel {
+  background: rgba(13, 25, 42, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.16);
+  border-radius: 16px;
+  padding: 1.15rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* Barra superior de filtros + buscador predictivo */
+.calif-toolbar {
+  display: grid;
+  grid-template-columns: 145px 130px minmax(200px, 1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+  margin-bottom: 1.1rem;
+}
+
+.calif-select,
+.calif-input {
+  width: 100%;
+  background: rgba(8, 17, 30, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+  padding: 0.52rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  outline: none;
+}
+
+.calif-select:focus,
+.calif-input:focus {
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+}
+
+.calif-search-wrap {
+  position: relative;
+}
+
+.calif-autocomplete {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: rgba(9, 19, 34, 0.98);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  border-radius: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 60;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+}
+
+.calif-ac-item {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.calif-ac-item:hover,
+.calif-ac-item.active {
+  background: rgba(6, 182, 212, 0.22);
+  color: #67e8f9;
+}
+
+.calif-nav-btns {
+  display: flex;
+  gap: 0.45rem;
+}
+
+/* Fila superior: Tarjeta de Perfil + Gráfica lado a lado */
+.calif-hero-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.35fr);
+  gap: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.calif-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(11, 29, 50, 0.92), rgba(7, 17, 32, 0.92));
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.12);
+}
+
+.calif-avatar-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #00f0ff, #0ea5e9);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calif-avatar-img,
+.calif-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #0b192c;
+}
+
+.calif-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #67e8f9;
+}
+
+.calif-student-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.calif-student-meta {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin: 3px 0 6px 0;
+}
+
+.calif-mod-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+.calif-grade-pill {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 0.38rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #34d399;
+}
+
+.calif-grade-pill strong {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.calif-grade-pill span {
+  font-size: 0.68rem;
+  color: #a7f3d0;
+}
+
+.calif-grade-pill.is-risk {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #f87171;
+}
+
+/* Tarjeta de Gráfica Parcial | Semestre */
+.calif-chart-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: rgba(9, 19, 34, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.calif-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.calif-chart-head h4 {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #f1f5f9;
+}
+
+.calif-toggle-group {
+  display: inline-flex;
+  background: rgba(15, 29, 48, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.calif-toggle-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.calif-toggle-btn.active {
+  background: rgba(6, 182, 212, 0.28);
+  color: #67e8f9;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.25);
+}
+
+.calif-bar-row {
+  margin-bottom: 0.52rem;
+}
+
+.calif-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  margin-bottom: 3px;
+}
+
+.calif-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+}
+
+.calif-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.calif-chart-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.35rem;
+}
+
+.calif-summary-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #34d399;
+}
+
+/* Fila inferior: Evidencias + Barra de 5 rubros */
+.calif-tasks-card {
+  border-radius: 14px;
+  background: rgba(9, 19, 34, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0.95rem 1.05rem;
+}
+
+.calif-task-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 76px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.52rem 0.2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 0.82rem;
+  color: #e2e8f0;
+}
+
+.calif-status-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.calif-status-pill.ok {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.calif-status-pill.warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.calif-rubros-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(0, 240, 255, 0.18);
+  font-size: 0.76rem;
+}
+
+.calif-ro-pill {
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.calif-ro-pill.is-tareas {
+  background: rgba(6, 182, 212, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: #67e8f9;
+}
+
+.calif-ro-pill.is-asist {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #34d399;
+}
+
+.calif-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #e2e8f0;
+}
+
+.calif-step-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0f1d30;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.calif-exento-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #34d399;
+}
+
+.calif-mini-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #cbd5e1;
+}
+
+.calif-mini-input {
+  width: 60px;
+  text-align: center;
+  padding: 0.32rem 0.3rem;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: #0f1d30;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Panel Derecho: Control del Parcial */
+.calif-stacked-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #041724;
+}
+
+.calif-stacked-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.calif-weights-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.calif-weight-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  background: rgba(8, 17, 30, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+.calif-weight-box input {
+  width: 46px;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-weight: 800;
+  text-align: right;
+  font-size: 0.78rem;
+  outline: none;
+}
+
+.calif-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem 0;
+  text-align: center;
+}
+
+.calif-ring-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.calif-ring-val {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3.5px solid #06b6d4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+
+.calif-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+@media (max-width: 1120px) {
+  .calif-layout-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .calif-toolbar { grid-template-columns: 1fr 1fr; }
+  .calif-hero-row { grid-template-columns: 1fr; }
+}
