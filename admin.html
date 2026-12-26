@@ -697,143 +697,178 @@
       <!-- ===================================================================
            SECCIONES MODULARES RESTANTES (PENDIENTES DE CONSTRUIR UNA POR UNA)
            =================================================================== -->
-      <section id="seccion-calificaciones" class="vista-seccion hidden">
-        <div class="glass-panel">
-          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
-            <div>
-              <h3 style="font-size: 1.15rem;">💯 Calificaciones & Actas</h3>
-              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
-                Ponderaciones editables. Al alcanzar la meta de participaciones (1 intento = 1 pt), el alumno exenta con el porcentaje configurado.
-              </p>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn-cyber-ghost" onclick="cargarModuloCalificaciones()">↻ Recargar</button>
-              <button class="btn-cyber" onclick="guardarCalificacionesParcial(this)">💾 Guardar Parcial</button>
-            </div>
-          </div>
+     <section id="seccion-calificaciones" class="vista-seccion hidden">
+        <div style="margin-bottom: 0.9rem;">
+          <h2 style="margin: 0; font-size: 1.3rem; color: #f8fafc;">💯 Calificaciones & Actas</h2>
+          <p style="margin: 3px 0 0 0; font-size: 0.8rem; color: #94a3b8;">
+            Evaluación continua y control de evidencias en memoria local. Nada se sobrescribe en Sheets hasta presionar <strong>Guardar Parcial</strong>.
+          </p>
+        </div>
 
-          <!-- TABLERO DE PONDERACIÓN COMPACTO (2 TARJETAS) -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
-            
-            <!-- TARJETA 1: RUBROS DEL PARCIAL -->
-            <div style="background: rgba(10, 21, 37, 0.72); border: 1px solid var(--border-glass); border-radius: 10px; padding: 0.85rem;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-                <strong style="font-size: 0.76rem; color: var(--cyan-soft); text-transform: uppercase;">⚙️ Rubros del Parcial</strong>
-                <span id="calif-suma-ponderacion" style="font-size: 0.78rem; font-weight: 800; color: #34d399; background: rgba(16,185,129,0.12); padding: 2px 8px; border-radius: 99px;">Suma: 100%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: repeat(5, minmax(56px, 1fr)); gap: 0.5rem;">
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Tareas</label>
-                  <input type="number" id="calif-peso-tareas" value="30" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Asist.</label>
-                  <input type="number" id="calif-peso-asist" value="10" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Part.</label>
-                  <input type="number" id="calif-peso-part" value="15" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Examen</label>
-                  <input type="number" id="calif-peso-exam" value="45" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px; text-align:center;">Expo.</label>
-                  <input type="number" id="calif-peso-expo" value="0" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:5px 4px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-              </div>
-            </div>
+        <div class="calif-layout-grid">
 
-            <!-- TARJETA 2: REGLA DE EXENCIÓN -->
-            <div style="background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 0.85rem;">
-              <div style="margin-bottom: 0.65rem;">
-                <strong style="font-size: 0.76rem; color: #34d399; text-transform: uppercase;">🏆 Regla de Exención (1 intento = 1 pt)</strong>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px;">Meta pts para exentar</label>
-                  <input type="number" id="calif-meta-pts" value="8" min="1" max="20" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid rgba(16,185,129,0.35); padding:5px 7px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-                <div>
-                  <label style="display:block; font-size:0.65rem; color:var(--text-muted); margin-bottom:3px;">% Examen al exentar</label>
-                  <input type="number" id="calif-pct-exento" value="80" min="0" max="100" oninput="recalcularTablaCalificaciones(true)"
-                         style="width:100%; background:#0f1d30; color:#fff; border:1px solid rgba(16,185,129,0.35); padding:5px 7px; border-radius:6px; font-size:0.82rem; text-align:center;">
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- FILTROS DE GRUPO, PARCIAL Y BÚSQUEDA -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; margin-bottom: 1rem;">
-            <select id="calif-filtro-grupo" onchange="cargarModuloCalificaciones()"
-                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
-              <option value="TODOS">Todos los grupos</option>
-            </select>
-            <select id="calif-filtro-parcial" onchange="cargarModuloCalificaciones()"
-                    style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
-              <option value="Parcial 1">Parcial 1</option>
-              <option value="Parcial 2">Parcial 2</option>
-              <option value="Parcial 3">Parcial 3</option>
-            </select>
-            <input type="text" id="calif-filtro-texto" onkeyup="recalcularTablaCalificaciones()" placeholder="🔍 Buscar alumno o matrícula..."
-                   style="background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.48rem 0.7rem; border-radius:6px; font-size:0.82rem;">
-          </div>
-
-          <!-- TABLA DE CALIFICACIONES -->
-          <div style="border: 1px solid var(--border-glass); border-radius: 10px; overflow-x: auto; background: rgba(8, 17, 30, 0.75);">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.82rem; min-width: 780px;">
-              <thead>
-                <tr style="background: rgba(15, 29, 48, 0.92); border-bottom: 1px solid var(--border-glass); color: #fff;">
-                  <th style="padding: 10px;">Alumno</th>
-                  <th style="padding: 10px; text-align: center;">Tareas (Auto)</th>
-                  <th style="padding: 10px; text-align: center;">Asist. (Auto)</th>
-                  <th style="padding: 10px; text-align: center;">Part. (pts)</th>
-                  <th style="padding: 10px; text-align: center;">Examen (0–100)</th>
-                  <th style="padding: 10px; text-align: center;">Exposición</th>
-                  <th style="padding: 10px; text-align: center;">Final (1–10)</th>
-                  <th style="padding: 10px; text-align: center;">Final (0–100)</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-calificaciones">
-                <tr>
-                  <td colspan="8" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
-                    Pulsa "↻ Recargar" o entra desde el menú lateral para cargar la matriz de calificaciones.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <!-- BARRA DE PAGINACIÓN CALIFICACIONES -->
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.9rem; font-size: 0.8rem; color: var(--text-secondary);">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span>Mostrar:</span>
-              <select id="calif-tamano-pagina" onchange="cambiarTamanoPaginaCalif(this.value)"
-                      style="background: #0f1d30; color: #fff; border: 1px solid var(--border-glass); padding: 4px 8px; border-radius: 6px; font-size: 0.8rem;">
-                <option value="10" selected>10</option>
-                <option value="20">20</option>
-                <option value="50">50</option>
+          <!-- COLUMNA IZQUIERDA (72%) -->
+          <div class="calif-panel">
+            <!-- Barra de selección y búsqueda predictiva -->
+            <div class="calif-toolbar">
+              <select id="calif-filtro-grupo" class="calif-select" onchange="cargarModuloCalificaciones()">
+                <option value="TODOS">Todos los grupos</option>
               </select>
-              <span id="calif-info-paginacion">0 registros</span>
+
+              <select id="calif-filtro-parcial" class="calif-select" onchange="cargarModuloCalificaciones()">
+                <option value="Parcial 1">Parcial 1</option>
+                <option value="Parcial 2">Parcial 2</option>
+                <option value="Parcial 3">Parcial 3</option>
+              </select>
+
+              <div class="calif-search-wrap">
+                <input type="text" id="calif-buscador-alumno" class="calif-input"
+                       placeholder="🔍 Buscar alumno por nombre o matrícula..."
+                       autocomplete="off"
+                       oninput="filtrarPredictivoCalif(this.value)"
+                       onfocus="filtrarPredictivoCalif(this.value)">
+                <div id="calif-ac-lista" class="calif-autocomplete hidden"></div>
+              </div>
+
+              <div class="calif-nav-btns">
+                <button type="button" class="btn-cyber-ghost" style="padding:0.46rem 0.7rem; font-size:0.78rem;" onclick="navegarAlumnoCalif(-1)">◀ Anterior</button>
+                <button type="button" class="btn-cyber-ghost" style="padding:0.46rem 0.7rem; font-size:0.78rem;" onclick="navegarAlumnoCalif(1)">Siguiente ▶</button>
+              </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <button id="calif-btn-prev" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaCalif(-1)">
-                ← Anterior
-              </button>
-              <span id="calif-pagina-actual" style="color: var(--cyan-soft); font-weight: 700;">Página 1 de 1</span>
-              <button id="calif-btn-next" class="btn-cyber-ghost" style="padding: 4px 10px; font-size: 0.78rem;" onclick="cambiarPaginaCalif(1)">
-                Siguiente →
-              </button>
+            <!-- Fila superior lado a lado: Foto + Gráfica -->
+            <div class="calif-hero-row">
+              <!-- Tarjeta de Perfil -->
+              <div class="calif-profile-card">
+                <div class="calif-avatar-ring">
+                  <img id="calif-al-foto" class="calif-avatar-img hidden" src="" alt="Foto del alumno">
+                  <div id="calif-al-avatar" class="calif-avatar-fallback">AL</div>
+                </div>
+                <div style="min-width:0;">
+                  <h3 id="calif-al-nombre" class="calif-student-name">Selecciona un alumno</h3>
+                  <div id="calif-al-meta" class="calif-student-meta">Matrícula • Grupo</div>
+                  <div id="calif-al-modalidad" class="calif-mod-badge">Presencial</div><br>
+                  <div id="calif-al-nota-pill" class="calif-grade-pill">
+                    <strong id="calif-al-nota-10">-- / 10</strong>
+                    <span id="calif-al-nota-100">-- pts</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tarjeta de Gráfica Parcial | Semestre -->
+              <div class="calif-chart-card">
+                <div class="calif-chart-head">
+                  <h4>📈 Avance y Calificaciones Acumuladas</h4>
+                  <div class="calif-toggle-group">
+                    <button type="button" id="calif-tab-parcial" class="calif-toggle-btn" onclick="cambiarModoGraficaCalif('parcial')">Parcial</button>
+                    <button type="button" id="calif-tab-semestre" class="calif-toggle-btn active" onclick="cambiarModoGraficaCalif('semestre')">Semestre</button>
+                  </div>
+                </div>
+                <div id="calif-grafica-barras"></div>
+                <div class="calif-chart-foot">
+                  <span id="calif-grafica-resumen" class="calif-summary-badge">Promedio Semestral: --</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila inferior: Evidencias + Barra de 5 rubros -->
+            <div class="calif-tasks-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <strong style="font-size:0.86rem; color:#f8fafc;">Trabajos y Evidencias del Parcial (Edición Rápida)</strong>
+                <span id="calif-tasks-count" style="font-size:0.72rem; color:#94a3b8;">0 evidencias</span>
+              </div>
+              <div id="calif-lista-evidencias">
+                <div style="color:#94a3b8; font-size:0.8rem; padding:0.75rem 0;">Cargando evidencias del alumno...</div>
+              </div>
+
+              <!-- Barra transparente con los 5 rubros -->
+              <div class="calif-rubros-strip">
+                <span id="calif-pill-tareas" class="calif-ro-pill is-tareas">Tareas: --% (-- pts)</span>
+                <span id="calif-pill-asist" class="calif-ro-pill is-asist">Asistencia: --% (-- pts)</span>
+
+                <div class="calif-stepper">
+                  <span>Participación:</span>
+                  <button type="button" class="calif-step-btn" onclick="ajustarParticipacionCalif(-1)">−</button>
+                  <strong id="calif-val-part">0 / 8</strong>
+                  <button type="button" class="calif-step-btn" onclick="ajustarParticipacionCalif(1)">+</button>
+                  <span id="calif-badge-exento" class="calif-exento-badge hidden">EXENTO</span>
+                </div>
+
+                <label class="calif-mini-input-wrap">
+                  <span>Examen:</span>
+                  <input type="number" id="calif-input-exam" class="calif-mini-input" min="0" max="100" value="0"
+                         oninput="actualizarRubroManualCalif('examen', this.value)">
+                </label>
+
+                <label class="calif-mini-input-wrap">
+                  <span>Exposición:</span>
+                  <input type="number" id="calif-input-expo" class="calif-mini-input" min="0" max="100" value="0"
+                         oninput="actualizarRubroManualCalif('exposicion', this.value)">
+                </label>
+              </div>
             </div>
           </div>
+
+          <!-- COLUMNA DERECHA (28%): CONTROL DEL PARCIAL -->
+          <div class="calif-panel">
+            <h3 style="margin:0 0 2px 0; font-size:1rem; color:#f8fafc;">⚙️ Control del Parcial</h3>
+            <p style="margin:0 0 0.8rem 0; font-size:0.74rem; color:#94a3b8;">Ponderaciones y reglas del grupo</p>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem; font-size:0.72rem; font-weight:700;">
+              <span style="color:#cbd5e1;">% PONDERACIÓN</span>
+              <span id="calif-suma-ponderacion" style="color:#34d399;">100%</span>
+            </div>
+
+            <div class="calif-stacked-bar">
+              <div id="seg-exam" class="calif-stacked-seg" style="width:45%; background:#a78bfa;">45%</div>
+              <div id="seg-tareas" class="calif-stacked-seg" style="width:30%; background:#22d3ee;">30%</div>
+              <div id="seg-part" class="calif-stacked-seg" style="width:15%; background:#fbbf24;">15%</div>
+              <div id="seg-asist" class="calif-stacked-seg" style="width:10%; background:#34d399;">10%</div>
+              <div id="seg-expo" class="calif-stacked-seg" style="width:0%; background:#818cf8;"></div>
+            </div>
+
+            <div class="calif-weights-grid">
+              <label class="calif-weight-box"><span>Examen</span><input type="number" id="calif-peso-exam" value="45" min="0" max="100" oninput="recalcularTodoCalif()"></label>
+              <label class="calif-weight-box"><span>Tareas</span><input type="number" id="calif-peso-tareas" value="30" min="0" max="100" oninput="recalcularTodoCalif()"></label>
+              <label class="calif-weight-box"><span>Partic.</span><input type="number" id="calif-peso-part" value="15" min="0" max="100" oninput="recalcularTodoCalif()"></label>
+              <label class="calif-weight-box"><span>Asist.</span><input type="number" id="calif-peso-asist" value="10" min="0" max="100" oninput="recalcularTodoCalif()"></label>
+              <label class="calif-weight-box" style="grid-column:1 / -1;"><span>Exposición</span><input type="number" id="calif-peso-expo" value="0" min="0" max="100" oninput="recalcularTodoCalif()"></label>
+            </div>
+
+            <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(52,211,153,0.28); border-radius:10px; padding:0.65rem 0.75rem; margin-bottom:0.85rem;">
+              <div style="font-size:0.7rem; font-weight:800; color:#34d399; margin-bottom:0.45rem;">🏆 REGLA DE EXENCIÓN</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                <label style="font-size:0.68rem; color:#94a3b8;">Meta pts
+                  <input type="number" id="calif-meta-pts" value="8" min="1" max="30" class="calif-input" style="padding:4px 6px; margin-top:2px; text-align:center;" oninput="recalcularTodoCalif()">
+                </label>
+                <label style="font-size:0.68rem; color:#94a3b8;">% Examen
+                  <input type="number" id="calif-pct-exento" value="80" min="0" max="100" class="calif-input" style="padding:4px 6px; margin-top:2px; text-align:center;" oninput="recalcularTodoCalif()">
+                </label>
+              </div>
+            </div>
+
+            <div style="font-size:0.72rem; font-weight:700; color:#cbd5e1;">📊 ESTADÍSTICAS DEL GRUPO</div>
+            <div class="calif-stats-row">
+              <div class="calif-ring-stat">
+                <div class="calif-ring-val" id="calif-stat-prom" style="border-color:#818cf8;">--</div>
+                <span>Promedio</span>
+              </div>
+              <div class="calif-ring-stat">
+                <div class="calif-ring-val" id="calif-stat-aprob" style="border-color:#34d399;">--%</div>
+                <span>Aprobados</span>
+              </div>
+              <div class="calif-ring-stat">
+                <div class="calif-ring-val" id="calif-stat-exentos" style="border-color:#fbbf24;">0</div>
+                <span>Exentos</span>
+              </div>
+            </div>
+
+            <div class="calif-actions-row">
+              <button type="button" class="btn-cyber" style="font-size:0.78rem; padding:0.6rem 0.5rem;" onclick="guardarCalificacionesParcial(this)">💾 Guardar Parcial</button>
+              <button type="button" class="btn-cyber-ghost" style="font-size:0.78rem; padding:0.6rem 0.5rem;" onclick="exportarActaPDF()">📄 Exportar Acta</button>
+            </div>
+          </div>
+
         </div>
       </section>
 
