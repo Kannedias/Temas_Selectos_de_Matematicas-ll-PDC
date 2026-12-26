@@ -1239,103 +1239,214 @@
         </div>
       </section>
 
-      <section id="seccion-automatizacion" class="vista-seccion hidden">
-        <div class="glass-panel">
-          <div class="panel-title-row" style="flex-wrap: wrap; gap: 1rem;">
-            <div>
-              <h3 style="font-size: 1.15rem;">🤖 Reglas de Automatización & Gestión de Ciclo Escolar</h3>
-              <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 3px;">
-                Configuración del motor vía <code>PropertiesService</code>, respaldos rápidos y transición segura entre semestres.
-              </p>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn-cyber-ghost" onclick="cargarModuloAutomatizacion()">↻ Actualizar Estado</button>
-              <button class="btn-cyber" onclick="crearRespaldoAhora(this)">💾 Crear Respaldo</button>
-            </div>
-          </div>
+      <section id="seccion-automatizacion" class="seccion-admin" style="display: none;">
+  <div style="margin-bottom: 1.1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.35rem; color: #f8fafc;">⚙️ Automatización & Ciclo Escolar</h2>
+      <p style="margin: 4px 0 0 0; font-size: 0.82rem; color: #94a3b8;">Ecosistema en tiempo real vinculado a PropertiesService, Drive, Sheets y Classroom.</p>
+    </div>
+    <button type="button" class="auto-btn-action" onclick="window.cargarModuloAutomatizacion()">🔄 Actualizar Estado</button>
+  </div>
 
-          <!-- TARJETAS DE ESTADO DEL CICLO ACTIVO -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin-bottom: 1.25rem;">
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:0.9rem;">
-              <div style="font-size:0.7rem; color:var(--text-muted);">Periodo Escolar Vigente</div>
-              <div id="auto-periodo-activo" style="font-size:1.3rem; font-weight:800; color:var(--cyan-glow); margin-top:4px;">2026-2</div>
-            </div>
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:0.9rem;">
-              <div style="font-size:0.7rem; color:var(--text-muted);">Google Sheets ID (ID_HOJA)</div>
-              <div id="auto-id-hoja" style="font-size:0.78rem; font-family:monospace; color:#fff; margin-top:4px; word-break:break-all;">--</div>
-              <div style="display:flex; gap:6px; margin-top:8px;">
-                <a id="auto-link-hoja" href="#" target="_blank" class="btn-cyber-ghost" style="padding:3px 8px; font-size:0.7rem; text-decoration:none;">Abrir Hoja</a>
-                <button class="btn-cyber-ghost" style="padding:3px 8px; font-size:0.7rem;" onclick="copiarIdHojaActiva()">Copiar ID</button>
-              </div>
-            </div>
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:0.9rem;">
-              <div style="font-size:0.7rem; color:var(--text-muted);">Directorio Drive</div>
-              <div id="auto-carpeta-raiz" style="font-size:0.82rem; color:#fff; margin-top:4px; font-weight:600;">Drive / CONALEP / 2026-2 /</div>
-              <a id="auto-link-carpeta" href="#" target="_blank" class="btn-cyber-ghost" style="display:inline-block; margin-top:8px; padding:3px 8px; font-size:0.7rem; text-decoration:none;">Ver Carpeta Raíz</a>
-            </div>
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:0.9rem;">
-              <div style="font-size:0.7rem; color:var(--text-muted);">Última Actualización</div>
-              <div id="auto-ultima-sync" style="font-size:0.88rem; color:#e2e8f0; margin-top:6px; font-weight:600;">--</div>
-            </div>
-          </div>
+  <!-- LAYOUT ASIMÉTRICO 65% / 35% -->
+  <div class="auto-layout-grid">
 
-          <!-- ASISTENTE + HISTORIAL -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:1rem;">
-              <h4 style="font-size:0.95rem; color:var(--cyan-soft); margin-bottom:0.75rem;">🚀 Asistente: Iniciar Nuevo Ciclo Escolar</h4>
+    <!-- COLUMNA IZQUIERDA (65%): MAPA DE CONEXIÓN + CICLOS ARCHIVADOS -->
+    <div class="auto-panel">
+      <h3 class="auto-panel-title">Ecosistema de Sincronización y Respaldos en Drive</h3>
+      <p class="auto-panel-sub">Mapa interactivo de conexión en tiempo real • PropertiesService</p>
 
-              <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:3px;">1. Nombre del Nuevo Periodo</label>
-              <input type="text" id="auto-nuevo-periodo" placeholder="Ej. 2027-1"
-                     style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.5rem 0.7rem; border-radius:6px; font-size:0.84rem; margin-bottom:0.8rem;">
-
-              <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:5px;">2. Opciones de Clonación</label>
-              <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#e2e8f0; margin-bottom:0.8rem; cursor:pointer;">
-                <input type="checkbox" id="auto-opt-catalogo">
-                Conservar el catálogo de tareas actual (Catalogo_Tareas)
-              </label>
-
-              <label style="display:block; font-size:0.72rem; color:var(--text-muted); margin-bottom:3px;">3. Acción al finalizar</label>
-              <select id="auto-opt-accion"
-                      style="width:100%; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:0.5rem 0.7rem; border-radius:6px; font-size:0.82rem; margin-bottom:1rem;">
-                <option value="activar">Crear y Activar en PropertiesService ahora</option>
-                <option value="preparar">Solo crear y preparar (sin activar todavía)</option>
-              </select>
-
-              <button class="btn-cyber" style="width:100%;" onclick="ejecutarNuevoCicloEscolar(this)">🚀 Ejecutar Nuevo Ciclo Escolar</button>
-            </div>
-
-            <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:1rem;">
-              <h4 style="font-size:0.95rem; color:#fcd34d; margin-bottom:0.65rem;">🗂️ Historial de Ciclos Archivados</h4>
-              <div id="auto-lista-historial" style="max-height:240px; overflow-y:auto;">
-                <div style="color:var(--text-muted); font-size:0.8rem;">Cargando historial...</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- INTERRUPTORES DE POLÍTICAS -->
-          <div style="background:rgba(10,21,37,0.72); border:1px solid var(--border-glass); border-radius:10px; padding:1rem;">
-            <h4 style="font-size:0.92rem; color:#fff; margin-bottom:0.75rem;">⚙️ Reglas y Políticas del Sistema</h4>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:0.75rem; font-size:0.82rem;">
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="auto-regla-cierre" onchange="guardarReglasAutomatizacion()">
-                Cierre automático de entregas en fecha límite
-              </label>
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="auto-regla-3rep" onchange="guardarReglasAutomatizacion()">
-                Alerta automática de 3+ reportes disciplinarios
-              </label>
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="auto-regla-lunes" onchange="guardarReglasAutomatizacion()">
-                Regla de gracia los lunes (Modalidad Dual)
-              </label>
-              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                <input type="checkbox" id="auto-regla-sync" onchange="guardarReglasAutomatizacion()">
-                Publicación / sincronización con Google Classroom
-              </label>
-            </div>
+      <div class="auto-ecosystem-map">
+        <!-- Nodo Central -->
+        <div class="auto-hub-wrapper">
+          <div class="auto-hub-node">
+            <div class="auto-hub-brand">SICAL</div>
+            <div class="auto-hub-sub">PropertiesService</div>
+            <div class="auto-hub-pill">Motor Central • Activo</div>
+            <div class="auto-hub-period">PERIODO: <strong id="auto-periodo-activo" style="color:#fff;">--</strong></div>
           </div>
         </div>
-      </section>
+
+        <!-- Conectores Curvos SVG -->
+        <svg class="auto-connectors-svg" viewBox="0 0 64 270" preserveAspectRatio="none" aria-hidden="true">
+          <path class="auto-conn-line" d="M 0 135 C 28 135, 32 45, 64 45" stroke="#38bdf8" />
+          <path class="auto-conn-line" d="M 0 135 L 64 135" stroke="#10b981" />
+          <path class="auto-conn-line" d="M 0 135 C 28 135, 32 225, 64 225" stroke="#34d399" />
+          <circle cx="60" cy="45" r="3.5" fill="#38bdf8" />
+          <circle cx="60" cy="135" r="3.5" fill="#10b981" />
+          <circle cx="60" cy="225" r="3.5" fill="#34d399" />
+        </svg>
+
+        <!-- 3 Tarjetas de Servicios -->
+        <div class="auto-services-stack">
+
+          <!-- 1. Google Drive -->
+          <div class="auto-service-card is-drive">
+            <div class="auto-service-left">
+              <div class="auto-service-icon" title="Google Drive">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <polygon points="8,3 16,3 22,14 14,14" fill="#facc15"/>
+                  <polygon points="2,14 8,3 12,10 6,21" fill="#22c55e"/>
+                  <polygon points="6,21 10,14 22,14 18,21" fill="#3b82f6"/>
+                </svg>
+              </div>
+              <div class="auto-service-info">
+                <h4>Google Drive</h4>
+                <div class="auto-service-meta">
+                  📁 <a id="auto-link-carpeta" href="#" target="_blank" style="color:#e2e8f0; text-decoration:none;"><span id="auto-carpeta-raiz">Drive / CONALEP / -- /</span></a>
+                </div>
+                <div class="auto-service-sub ok">✓ <span id="auto-ultimo-respaldo">Consultando respaldo...</span></div>
+              </div>
+            </div>
+            <button type="button" class="auto-btn-action" onclick="window.crearRespaldoAhora(this)">💾 Respaldar Ahora</button>
+          </div>
+
+          <!-- 2. Google Sheets -->
+          <div class="auto-service-card is-sheets">
+            <div class="auto-service-left">
+              <div class="auto-service-icon" title="Google Sheets">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="4" y="2" width="16" height="20" rx="2.5" fill="#10b981"/>
+                  <line x1="8" y1="9" x2="16" y2="9" stroke="#042f2e" stroke-width="1.8"/>
+                  <line x1="8" y1="13" x2="16" y2="13" stroke="#042f2e" stroke-width="1.8"/>
+                  <line x1="8" y1="17" x2="16" y2="17" stroke="#042f2e" stroke-width="1.8"/>
+                  <line x1="12" y1="9" x2="12" y2="18" stroke="#042f2e" stroke-width="1.8"/>
+                </svg>
+              </div>
+              <div class="auto-service-info">
+                <h4>Google Sheets</h4>
+                <div class="auto-service-meta" title="Clic para copiar ID" style="cursor:pointer;" onclick="window.copiarIdHojaActiva()">
+                  Hoja Maestra • <span id="auto-id-hoja" style="font-family:monospace; color:#67e8f9;">--</span>
+                </div>
+                <div class="auto-service-sub" id="auto-sheets-stats">-- Alumnos • -- Actividades • -- Grupos</div>
+              </div>
+            </div>
+            <a id="auto-link-hoja" href="#" target="_blank" class="auto-btn-action is-green">🔗 Abrir Hoja</a>
+          </div>
+
+          <!-- 3. Google Classroom -->
+          <div class="auto-service-card is-classroom">
+            <div class="auto-service-left">
+              <div class="auto-service-icon" title="Google Classroom">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="4" width="20" height="16" rx="2.5" fill="#15803d" stroke="#facc15" stroke-width="2"/>
+                  <circle cx="12" cy="10" r="2.2" fill="#f8fafc"/>
+                  <path d="M8 16c0-2 1.8-3 4-3s4 1 4 3" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="auto-service-info">
+                <h4>Google Classroom</h4>
+                <div class="auto-service-meta">Sincronización de Tareas • Activa</div>
+                <div class="auto-service-sub">Último movimiento: <span id="auto-ultima-sync">--</span></div>
+              </div>
+            </div>
+            <button type="button" class="auto-btn-action" onclick="window.sincronizarClassroomDesdeAuto(this)">🔄 Sincronizar</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Ciclos Archivados -->
+      <div class="auto-archived-header">🗂️ Ciclos Archivados en PropertiesService</div>
+      <div id="auto-lista-historial" class="auto-archived-grid">
+        <div style="color:#94a3b8; font-size:0.78rem;">Cargando historial...</div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA (35%): TRANSICIÓN DE CICLO ESCOLAR -->
+    <div class="auto-panel">
+      <h3 class="auto-panel-title">Transición de Ciclo Escolar</h3>
+      <p class="auto-panel-sub">Clonación segura y actualización global de periodo</p>
+
+      <div class="auto-transition-badge">
+        <span id="auto-periodo-actual-pill" class="auto-period-pill">2026-2</span>
+        <span style="color:#34d399; font-weight:800; font-size:1.1rem;">→</span>
+        <span id="auto-periodo-nuevo-pill" class="auto-period-pill is-next">2027-1</span>
+      </div>
+
+      <div class="auto-form-group">
+        <label class="auto-form-label" for="auto-nuevo-periodo">Nuevo Periodo Escolar</label>
+        <input type="text" id="auto-nuevo-periodo" class="auto-input" placeholder="Ej. 2027-1" oninput="window.actualizarEtiquetaCiclo(this.value)">
+      </div>
+
+      <div class="auto-form-group">
+        <span class="auto-form-label">Configuración de Clonación</span>
+        <label class="auto-check-row">
+          <input type="checkbox" checked disabled>
+          <span>Clonar plantilla limpia (Crear nuevo libro)</span>
+        </label>
+        <label class="auto-check-row">
+          <input type="checkbox" id="auto-opt-catalogo" checked>
+          <span>Conservar catálogo de tareas (Catalogo_Tareas)</span>
+        </label>
+      </div>
+
+      <div class="auto-form-group">
+        <label class="auto-form-label" for="auto-opt-accion">Destino en PropertiesService</label>
+        <select id="auto-opt-accion" class="auto-select">
+          <option value="activar">Guardar y activar globalmente (ID_HOJA y PERIODO_ACTUAL)</option>
+          <option value="preparar">Solo preparar en Drive (sin cambiar ciclo vigente)</option>
+        </select>
+      </div>
+
+      <button type="button" id="auto-btn-nuevo-ciclo" class="auto-btn-primary" onclick="window.ejecutarNuevoCicloEscolar(this)">
+        🚀 Crear y Activar Ciclo 2027-1
+      </button>
+
+      <div class="auto-warning-note">
+        ⚠️ En modo activación, el ciclo vigente se archivará en el historial y SICAL apuntará al nuevo libro limpio.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BARRA HORIZONTAL INFERIOR: 4 POLÍTICAS -->
+  <div class="auto-policies-bar">
+    <div class="auto-policy-item">
+      <label class="auto-switch">
+        <input type="checkbox" id="auto-regla-cierre" onchange="window.guardarReglasAutomatizacion()">
+        <span class="auto-slider"></span>
+      </label>
+      <div class="auto-policy-text">
+        <strong>Cierre automático</strong>
+        <span>Cierra entregas en fecha límite</span>
+      </div>
+    </div>
+
+    <div class="auto-policy-item">
+      <label class="auto-switch">
+        <input type="checkbox" id="auto-regla-3rep" onchange="window.guardarReglasAutomatizacion()">
+        <span class="auto-slider"></span>
+      </label>
+      <div class="auto-policy-text">
+        <strong>Alerta 3+ reportes</strong>
+        <span>Notificación por incidencias</span>
+      </div>
+    </div>
+
+    <div class="auto-policy-item">
+      <label class="auto-switch">
+        <input type="checkbox" id="auto-regla-lunes" onchange="window.guardarReglasAutomatizacion()">
+        <span class="auto-slider"></span>
+      </label>
+      <div class="auto-policy-text">
+        <strong>Gracia lunes Dual</strong>
+        <span>Tolerancia de 24h modalidad Dual</span>
+      </div>
+    </div>
+
+    <div class="auto-policy-item">
+      <label class="auto-switch">
+        <input type="checkbox" id="auto-regla-sync" onchange="window.guardarReglasAutomatizacion()">
+        <span class="auto-slider"></span>
+      </label>
+      <div class="auto-policy-text">
+        <strong>Auto-sync Classroom</strong>
+        <span>Sincronización periódica</span>
+      </div>
+    </div>
+  </div>
+</section>
 
     </main>
   </div>
