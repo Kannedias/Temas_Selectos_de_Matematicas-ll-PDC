@@ -1,259 +1,428 @@
 /* =========================================================================
    SICAL v2 - MÓDULO CALIFICACIONES & ACTAS (js/admin-calificaciones.js)
-   Ponderación configurable + Regla de 8 pts (1 intento) + Alertas Convenio/Disciplina
+   Ficha individual 72/28 en memoria local con candado de guardado manual
    ========================================================================= */
 
-window.califAlumnosCache = [];
-window.califPaginaActual = 1;
-window.califTamanoPagina = 10;
-window.califConveniosMap = {};
-window.califDisciplinaMap = {};
+window.CalifState = {
+  alumnos: [],
+  indiceActual: 0,
+  modoGrafica: "semestre", // "parcial" | "semestre"
+  parcialActivo: "Parcial 1",
+  grupoActivo: "TODOS"
+};
+
+function normalizarTxt(s) {
+  return String(s || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function obtenerPesosCalif() {
+  const num = (id) => Math.max(0, Number(document.getElementById(id)?.value) || 0);
+  const pesos = {
+    examen: num("calif-peso-exam"),
+    tareas: num("calif-peso-tareas"),
+    part: num("calif-peso-part"),
+    asist: num("calif-peso-asist"),
+    expo: num("calif-peso-expo"),
+    metaPts: Math.max(1, num("calif-meta-pts") || 8),
+    pctExento: num("calif-pct-exento")
+  };
+  const suma = pesos.examen + pesos.tareas + pesos.part + pesos.asist + pesos.expo;
+  return { ...pesos, suma };
+}
+
+function calcularNotaAlumno(al, pesos) {
+  // Promedio de tareas desde evidencias en memoria si existen
+  let pctTareas = Number(al.tareasPct) || 0;
+  if (Array.isArray(al.evidencias) && al.evidencias.length > 0) {
+    const sum = al.evidencias.reduce((acc, ev) => acc + (Number(ev.nota) || 0), 0);
+    pctTareas = sum / al.evidencias.length;
+  }
+
+  const pctAsist = Number(al.asistenciaPct) || 0;
+  const ptsPart = Math.max(0, Number(al.participacionPts) || 0);
+  const pctPart = Math.min(100, (ptsPart / pesos.metaPts) * 100);
+  const esExento = ptsPart >= pesos.metaPts;
+
+  const pctExam = Number(al.examen) || 0;
+  const pctExpo = Number(al.exposicion) || 0;
+
+  const ptsTareas = (pctTareas / 100) * pesos.tareas;
+  const ptsAsist = (pctAsist / 100) * pesos.asist;
+  const ptsParticipacion = (pctPart / 100) * pesos.part;
+  const ptsExam = (pctExam / 100) * pesos.examen;
+  const ptsExpo = (pctExpo / 100) * pesos.expo;
+
+  const total100 = Math.min(100, ptsTareas + ptsAsist + ptsParticipacion + ptsExam + ptsExpo);
+  // Regla: no redondeo debajo de 60
+  const final100 = total100 < 60 ? Math.floor(total100) : Math.round(total100);
+  const final10 = (final100 / 10).toFixed(1);
+
+  return {
+    pctTareas, pctAsist, ptsPart, esExento, pctExam, pctExpo,
+    ptsTareas, ptsAsist, ptsParticipacion, ptsExam, ptsExpo,
+    final100, final10
+  };
+}
 
 window.cargarModuloCalificaciones = async function () {
-  const tbody = document.getElementById("tbody-calificaciones");
   const selGrupo = document.getElementById("calif-filtro-grupo");
   const selParcial = document.getElementById("calif-filtro-parcial");
-  if (!tbody) return;
-
   const grupo = selGrupo?.value || "TODOS";
   const parcial = selParcial?.value || "Parcial 1";
 
-  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">⏳ Cruzando tareas, asistencias y calificaciones previas...</td></tr>`;
+  window.CalifState.grupoActivo = grupo;
+  window.CalifState.parcialActivo = parcial;
 
   try {
-    const data = await SicalAPI.post("obtener_calificaciones_grupo", { grupo, parcial });
-    window.califConveniosMap = data.conveniosMap || {};
-    window.califDisciplinaMap = data.disciplinaMap || {};
-
-    if (selGrupo && data.grupos && selGrupo.options.length <= 1) {
-      selGrupo.innerHTML = `<option value="TODOS">Todos los grupos</option>` +
-        data.grupos.map(g => `<option value="${g}">Grupo ${g}</option>`).join("");
-      if (grupo !== "TODOS" && data.grupos.includes(grupo)) selGrupo.value = grupo;
+    // 1. Cargar grupos si el selector aún solo tiene "TODOS"
+    if (selGrupo && selGrupo.options.length <= 1) {
+      const gData = await SicalAPI.post("obtener_grupos_y_alumnos", {});
+      const grupos = gData.grupos || [];
+      grupos.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        selGrupo.appendChild(opt);
+      });
     }
 
-    window.califAlumnosCache = data.alumnos || [];
-    window.califPaginaActual = 1;
-    window.recalcularTablaCalificaciones(false);
+    // 2. Cargar matriz de calificaciones del parcial
+    const res = await SicalAPI.post("obtener_calificaciones_parcial", { grupo, parcial });
+    const lista = res.alumnos || res.datos || [];
+
+    window.CalifState.alumnos = lista.map(a => ({
+      matricula: String(a.matricula || ""),
+      nombre: a.nombre || "Alumno",
+      grupo: a.grupo || grupo,
+      modalidad: a.modalidad || "Presencial",
+      fotoUrl: a.fotoPerfilUrl || a.fotoUrl || "",
+      tareasPct: Number(a.tareasPct ?? a.tareas ?? 0),
+      asistenciaPct: Number(a.asistenciaPct ?? a.asistencia ?? 0),
+      participacionPts: Number(a.participacionPts ?? a.participacion ?? 0),
+      examen: Number(a.examen ?? 0),
+      exposicion: Number(a.exposicion ?? 0),
+      historialParciales: a.historialParciales || {}, // { "Parcial 1": 86, ... }
+      evidencias: Array.isArray(a.evidencias) ? a.evidencias : []
+    }));
+
+    window.CalifState.indiceActual = 0;
+    window.recalcularTodoCalif();
   } catch (err) {
-    console.error(err);
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:#f87171;">❌ Error: ${err.message}</td></tr>`;
+    console.error("Error cargando calificaciones:", err);
   }
 };
 
-window.cambiarTamanoPaginaCalif = function (nuevoTamano) {
-  window.califTamanoPagina = parseInt(nuevoTamano, 10) || 10;
-  window.califPaginaActual = 1;
-  window.recalcularTablaCalificaciones(false);
-};
+window.recalcularTodoCalif = function () {
+  const pesos = obtenerPesosCalif();
 
-window.cambiarPaginaCalif = function (delta) {
-  window.califPaginaActual += delta;
-  window.recalcularTablaCalificaciones(false);
-};
-
-window.obtenerConfigCalificaciones = function () {
-  const pTareas = parseFloat(document.getElementById("calif-peso-tareas")?.value) || 0;
-  const pAsist  = parseFloat(document.getElementById("calif-peso-asist")?.value) || 0;
-  const pPart   = parseFloat(document.getElementById("calif-peso-part")?.value) || 0;
-  const pExam   = parseFloat(document.getElementById("calif-peso-exam")?.value) || 0;
-  const pExpo   = parseFloat(document.getElementById("calif-peso-expo")?.value) || 0;
-  const metaPts = Math.max(1, parseFloat(document.getElementById("calif-meta-pts")?.value) || 8);
-  const pctEx   = parseFloat(document.getElementById("calif-pct-exento")?.value) || 80;
-
-  const suma = Math.round((pTareas + pAsist + pPart + pExam + pExpo) * 10) / 10;
-  const badgeSuma = document.getElementById("calif-suma-ponderacion");
-  if (badgeSuma) {
-    badgeSuma.textContent = `Suma: ${suma}%`;
-    const ok = Math.abs(suma - 100) < 0.01;
-    badgeSuma.style.color = ok ? "#34d399" : "#f87171";
-    badgeSuma.style.background = ok ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.15)";
+  // Actualizar indicador de suma y barra apilada
+  const elSuma = document.getElementById("calif-suma-ponderacion");
+  if (elSuma) {
+    elSuma.textContent = `${pesos.suma}%`;
+    elSuma.style.color = pesos.suma === 100 ? "#34d399" : "#f87171";
   }
 
-  return { pTareas, pAsist, pPart, pExam, pExpo, metaPts, pctEx, suma };
-};
-
-window.calcularFilaAlumno = function (al, cfg) {
-  const pts = Math.max(0, parseFloat(al.partPts) || 0);
-  const exento = pts >= cfg.metaPts;
-
-  const topeConvenio = (window.califConveniosMap[al.matricula] !== undefined)
-    ? window.califConveniosMap[al.matricula]
-    : null;
-  const factorConvenio = topeConvenio !== null ? (topeConvenio / 100) : 1;
-
-  const tareasAporte = (al.tareasProm100 / 100) * cfg.pTareas;
-  const asistAporte  = (al.asistPct / 100) * cfg.pAsist;
-
-  const factorPart = exento ? 1 : Math.min(1, pts / cfg.metaPts);
-  const partAporte = factorPart * cfg.pPart;
-
-  const notaExamNum = parseFloat(al.examenNota);
-  const examNotaBase = exento
-    ? (isNaN(notaExamNum) ? cfg.pctEx : Math.max(cfg.pctEx, notaExamNum))
-    : (isNaN(notaExamNum) ? 0 : notaExamNum);
-  const examAporte = ((examNotaBase * factorConvenio) / 100) * cfg.pExam;
-
-  const notaExpoNum = parseFloat(al.expoNota);
-  const expoAporte = cfg.pExpo > 0 && !isNaN(notaExpoNum)
-    ? (notaExpoNum / 100) * cfg.pExpo
-    : 0;
-
-  const total100 = Math.round((tareasAporte + asistAporte + partAporte + examAporte + expoAporte) * 10) / 10;
-  const total10 = (total100 / 10).toFixed(1);
-
-  return {
-    tareasAporte: Math.round(tareasAporte * 10) / 10,
-    asistAporte: Math.round(asistAporte * 10) / 10,
-    partAporte: Math.round(partAporte * 10) / 10,
-    examAporte: Math.round((examAporte + expoAporte) * 10) / 10,
-    total100,
-    total10,
-    exento,
-    topeConvenio
+  const base = pesos.suma > 0 ? pesos.suma : 100;
+  const setSeg = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.width = `${(val / base) * 100}%`;
+    el.textContent = val >= 8 ? `${val}%` : "";
   };
+  setSeg("seg-exam", pesos.examen);
+  setSeg("seg-tareas", pesos.tareas);
+  setSeg("seg-part", pesos.part);
+  setSeg("seg-asist", pesos.asist);
+  setSeg("seg-expo", pesos.expo);
+
+  // Estadísticas del grupo
+  const alumnos = window.CalifState.alumnos;
+  let sumFinal = 0;
+  let aprobados = 0;
+  let exentos = 0;
+
+  alumnos.forEach(a => {
+    const c = calcularNotaAlumno(a, pesos);
+    sumFinal += c.final100;
+    if (c.final100 >= 60) aprobados++;
+    if (c.esExento) exentos++;
+  });
+
+  const n = alumnos.length;
+  const elProm = document.getElementById("calif-stat-prom");
+  const elApr = document.getElementById("calif-stat-aprob");
+  const elExe = document.getElementById("calif-stat-exentos");
+
+  if (elProm) elProm.textContent = n ? (sumFinal / n / 10).toFixed(1) : "--";
+  if (elApr) elApr.textContent = n ? `${Math.round((aprobados / n) * 100)}%` : "--%";
+  if (elExe) elExe.textContent = String(exentos);
+
+  renderizarFichaAlumnoCalif(pesos);
 };
 
-window.recalcularTablaCalificaciones = function (resetearPagina = false) {
-  const tbody = document.getElementById("tbody-calificaciones");
-  if (!tbody) return;
-
-  if (resetearPagina) window.califPaginaActual = 1;
-
-  const cfg = window.obtenerConfigCalificaciones();
-  const filtroTxt = (document.getElementById("calif-filtro-texto")?.value || "").trim().toLowerCase();
-
-  const lista = window.califAlumnosCache.filter(al =>
-    !filtroTxt ||
-    al.nombre.toLowerCase().includes(filtroTxt) ||
-    al.matricula.toLowerCase().includes(filtroTxt)
-  );
-
-  const total = lista.length;
-  const totalPaginas = Math.max(1, Math.ceil(total / window.califTamanoPagina));
-  if (window.califPaginaActual < 1) window.califPaginaActual = 1;
-  if (window.califPaginaActual > totalPaginas) window.califPaginaActual = totalPaginas;
-
-  const inicio = (window.califPaginaActual - 1) * window.califTamanoPagina;
-  const fin = Math.min(inicio + window.califTamanoPagina, total);
-  const paginaItems = lista.slice(inicio, fin);
-
-  const infoEl = document.getElementById("calif-info-paginacion");
-  const pagEl  = document.getElementById("calif-pagina-actual");
-  const btnPrev = document.getElementById("calif-btn-prev");
-  const btnNext = document.getElementById("calif-btn-next");
-
-  if (infoEl) infoEl.textContent = total === 0 ? "0 registros" : `Mostrando ${inicio + 1}–${fin} de ${total}`;
-  if (pagEl) pagEl.textContent = `Página ${window.califPaginaActual} de ${totalPaginas}`;
-  if (btnPrev) btnPrev.disabled = window.califPaginaActual <= 1;
-  if (btnNext) btnNext.disabled = window.califPaginaActual >= totalPaginas;
-
-  if (paginaItems.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No hay alumnos para mostrar.</td></tr>`;
+function renderizarFichaAlumnoCalif(pesos) {
+  const alumnos = window.CalifState.alumnos;
+  const idx = window.CalifState.indiceActual;
+  if (!alumnos.length || !alumnos[idx]) {
+    document.getElementById("calif-al-nombre").textContent = "Sin alumnos en este grupo";
+    document.getElementById("calif-lista-evidencias").innerHTML = `<div style="color:#94a3b8; font-size:0.8rem;">No hay registros para mostrar.</div>`;
     return;
   }
 
-  tbody.innerHTML = paginaItems.map(al => {
-    const r = window.calcularFilaAlumno(al, cfg);
-    const repDisciplina = window.califDisciplinaMap[al.matricula] || 0;
+  const al = alumnos[idx];
+  const calc = calcularNotaAlumno(al, pesos);
 
-    let etiquetaAlerta = "";
-    if (r.topeConvenio !== null) {
-      etiquetaAlerta = `<div style="margin-top:3px;"><span style="background:rgba(245,158,11,0.2); color:#fcd34d; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:700;">🤝 Convenio (máx ${r.topeConvenio}%)</span></div>`;
-    } else if (repDisciplina >= 3) {
-      etiquetaAlerta = `<div style="margin-top:3px;"><span style="background:rgba(239,68,68,0.22); color:#fca5a5; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:700;">🚫 ${repDisciplina} reportes (Sin derecho)</span></div>`;
+  // Perfil
+  document.getElementById("calif-al-nombre").textContent = al.nombre;
+  document.getElementById("calif-al-meta").textContent = `${al.matricula} • ${al.grupo}`;
+  document.getElementById("calif-al-modalidad").textContent = al.modalidad;
+  document.getElementById("calif-al-nota-10").textContent = `${calc.final10} / 10`;
+  document.getElementById("calif-al-nota-100").textContent = `${calc.final100} pts`;
+
+  const pillNota = document.getElementById("calif-al-nota-pill");
+  if (pillNota) pillNota.classList.toggle("is-risk", calc.final100 < 60);
+
+  // Foto real o iniciales
+  const img = document.getElementById("calif-al-foto");
+  const fb = document.getElementById("calif-al-avatar");
+  if (al.fotoUrl) {
+    img.src = al.fotoUrl;
+    img.classList.remove("hidden");
+    fb.classList.add("hidden");
+  } else {
+    img.classList.add("hidden");
+    fb.classList.remove("hidden");
+    const partes = al.nombre.trim().split(/\s+/);
+    fb.textContent = ((partes[0]?.[0] || "") + (partes[1]?.[0] || "")).toUpperCase() || "AL";
+  }
+
+  // Barra de 5 rubros
+  document.getElementById("calif-pill-tareas").textContent =
+    `Tareas: ${Math.round(calc.pctTareas)}% (${calc.ptsTareas.toFixed(1)} pts)`;
+  document.getElementById("calif-pill-asist").textContent =
+    `Asistencia: ${Math.round(calc.pctAsist)}% (${calc.ptsAsist.toFixed(1)} pts)`;
+  document.getElementById("calif-val-part").textContent = `${calc.ptsPart} / ${pesos.metaPts}`;
+  document.getElementById("calif-badge-exento").classList.toggle("hidden", !calc.esExento);
+
+  const inExam = document.getElementById("calif-input-exam");
+  const inExpo = document.getElementById("calif-input-expo");
+  if (inExam && document.activeElement !== inExam) inExam.value = al.examen;
+  if (inExpo && document.activeElement !== inExpo) inExpo.value = al.exposicion;
+
+  // Lista de evidencias editables
+  const contEv = document.getElementById("calif-lista-evidencias");
+  const countEv = document.getElementById("calif-tasks-count");
+  if (countEv) countEv.textContent = `${al.evidencias.length} evidencias`;
+
+  if (!al.evidencias.length) {
+    contEv.innerHTML = `<div style="color:#94a3b8; font-size:0.78rem; padding:0.5rem 0;">Sin evidencias individuales desglosadas. Se usa el promedio general de Tareas (${Math.round(calc.pctTareas)}%).</div>`;
+  } else {
+    contEv.innerHTML = al.evidencias.map((ev, i) => {
+      const ok = Number(ev.nota) >= 60 || ev.estatus === "Cumplida";
+      return `
+        <div class="calif-task-row">
+          <span>${ev.titulo || ev.actividad || ("Evidencia " + (i + 1))}</span>
+          <span class="calif-status-pill ${ok ? "ok" : "warn"}">${ev.estatus || (ok ? "Cumplida" : "Pendiente")}</span>
+          <input type="number" class="calif-mini-input" min="0" max="100" value="${ev.nota ?? 0}"
+                 oninput="editarNotaEvidenciaCalif(${i}, this.value)">
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderizarGraficaCalif(al, calc, pesos);
+}
+
+function renderizarGraficaCalif(al, calc, pesos) {
+  const cont = document.getElementById("calif-grafica-barras");
+  const resumen = document.getElementById("calif-grafica-resumen");
+  const modo = window.CalifState.modoGrafica;
+
+  document.getElementById("calif-tab-parcial")?.classList.toggle("active", modo === "parcial");
+  document.getElementById("calif-tab-semestre")?.classList.toggle("active", modo === "semestre");
+
+  if (modo === "parcial") {
+    const items = [
+      { label: "Examen", val: calc.ptsExam, max: pesos.examen, color: "#a78bfa" },
+      { label: "Tareas", val: calc.ptsTareas, max: pesos.tareas, color: "#22d3ee" },
+      { label: "Participación", val: calc.ptsParticipacion, max: pesos.part, color: "#fbbf24" },
+      { label: "Asistencia", val: calc.ptsAsist, max: pesos.asist, color: "#34d399" }
+    ];
+    if (pesos.expo > 0) {
+      items.push({ label: "Exposición", val: calc.ptsExpo, max: pesos.expo, color: "#818cf8" });
     }
+    cont.innerHTML = items.map(it => {
+      const pct = it.max > 0 ? Math.min(100, (it.val / it.max) * 100) : 0;
+      return `
+        <div class="calif-bar-row">
+          <div class="calif-bar-label">
+            <span>${it.label}</span>
+            <strong>${it.val.toFixed(1)} / ${it.max} pts</strong>
+          </div>
+          <div class="calif-bar-track">
+            <div class="calif-bar-fill" style="width:${pct}%; background:${it.color};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+    resumen.textContent = `Total ${window.CalifState.parcialActivo}: ${calc.final10} (${calc.final100} pts)`;
+  } else {
+    const h = al.historialParciales || {};
+    const activo = window.CalifState.parcialActivo;
+    const parciales = ["Parcial 1", "Parcial 2", "Parcial 3"];
+    const colores = ["#34d399", "#22d3ee", "#a78bfa"];
+    let sum = 0;
+    let count = 0;
 
-    const badgeEx = r.exento
-      ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:2px 6px; border-radius:4px; font-size:0.7rem; font-weight:700;">🏆 Exento (${cfg.pctEx}%)</span>`
-      : `<span style="color:var(--text-muted); font-size:0.7rem;">${al.partPts || 0}/${cfg.metaPts} pts</span>`;
+    cont.innerHTML = parciales.map((p, i) => {
+      const esActual = p === activo;
+      const val = esActual ? calc.final100 : (h[p] !== undefined && h[p] !== "" ? Number(h[p]) : null);
+      if (val !== null) { sum += val; count++; }
+      const txtVal = val === null ? "Sin registrar" : `${(val / 10).toFixed(1)} (${val} pts)${esActual ? " • En curso" : ""}`;
+      return `
+        <div class="calif-bar-row">
+          <div class="calif-bar-label">
+            <span>${p}</span>
+            <strong>${txtVal}</strong>
+          </div>
+          <div class="calif-bar-track">
+            <div class="calif-bar-fill" style="width:${val !== null ? Math.min(100, val) : 0}%; background:${colores[i]};"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
 
-    const colorFinal = r.total100 >= 60 ? "#34d399" : "#f87171";
+    const promRaw = count ? sum / count : 0;
+    const promFinal = promRaw < 60 ? Math.floor(promRaw) : Math.round(promRaw);
+    resumen.textContent = count ? `Promedio Semestral: ${(promFinal / 10).toFixed(1)}` : "Promedio Semestral: --";
+  }
+}
 
-    return `
-      <tr style="border-bottom:1px solid var(--border-glass);">
-        <td style="padding:9px 10px;">
-          <strong style="color:#fff;">${al.nombre}</strong><br>
-          <small style="color:var(--cyan-soft); font-family:monospace;">${al.matricula} • G-${al.grupo}</small>
-          ${etiquetaAlerta}
-        </td>
-        <td style="padding:9px; text-align:center;">
-          <strong>${(al.tareasProm100 / 10).toFixed(1)}</strong><br>
-          <small style="color:var(--text-muted);">${al.tareasProm100}% (${r.tareasAporte} pts)</small>
-        </td>
-        <td style="padding:9px; text-align:center;">
-          <strong>${al.asistPct}%</strong><br>
-          <small style="color:var(--text-muted);">${r.asistAporte} pts</small>
-        </td>
-        <td style="padding:9px; text-align:center;">
-          <input type="number" min="0" max="20" step="1" value="${al.partPts || 0}"
-                 oninput="actualizarValorCalif('${al.matricula}', 'partPts', this.value)"
-                 style="width:58px; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:4px; border-radius:6px; text-align:center;">
-          <div style="margin-top:3px;">${badgeEx}</div>
-        </td>
-        <td style="padding:9px; text-align:center;">
-          <input type="number" min="0" max="100" value="${al.examenNota === '' ? '' : al.examenNota}"
-                 placeholder="${r.exento ? cfg.pctEx : '0-100'}"
-                 oninput="actualizarValorCalif('${al.matricula}', 'examenNota', this.value)"
-                 style="width:66px; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:4px; border-radius:6px; text-align:center;">
-        </td>
-        <td style="padding:9px; text-align:center;">
-          <input type="number" min="0" max="100" value="${al.expoNota === '' ? '' : al.expoNota}"
-                 placeholder="${cfg.pExpo > 0 ? '0-100' : 'Opcional'}"
-                 ${cfg.pExpo <= 0 ? 'disabled' : ''}
-                 oninput="actualizarValorCalif('${al.matricula}', 'expoNota', this.value)"
-                 style="width:66px; background:#0f1d30; color:#fff; border:1px solid var(--border-glass); padding:4px; border-radius:6px; text-align:center; opacity:${cfg.pExpo > 0 ? '1' : '0.45'};">
-        </td>
-        <td style="padding:9px; text-align:center; font-weight:800; color:${colorFinal}; font-size:0.95rem;">
-          ${r.total10}
-        </td>
-        <td style="padding:9px; text-align:center; font-weight:700; color:${colorFinal};">
-          ${r.total100}
-        </td>
-      </tr>
-    `;
-  }).join("");
+window.cambiarModoGraficaCalif = function (modo) {
+  window.CalifState.modoGrafica = modo;
+  window.recalcularTodoCalif();
 };
 
-window.actualizarValorCalif = function (matricula, campo, valor) {
-  const al = window.califAlumnosCache.find(x => x.matricula === matricula);
+window.navegarAlumnoCalif = function (delta) {
+  const n = window.CalifState.alumnos.length;
+  if (!n) return;
+  window.CalifState.indiceActual = (window.CalifState.indiceActual + delta + n) % n;
+  window.recalcularTodoCalif();
+};
+
+window.filtrarPredictivoCalif = function (query) {
+  const listaEl = document.getElementById("calif-ac-lista");
+  if (!listaEl) return;
+  const q = normalizarTxt(query);
+  if (!q) {
+    listaEl.classList.add("hidden");
+    return;
+  }
+
+  const hits = window.CalifState.alumnos
+    .map((a, idx) => ({ a, idx }))
+    .filter(({ a }) => normalizarTxt(a.nombre).includes(q) || normalizarTxt(a.matricula).includes(q))
+    .slice(0, 8);
+
+  if (!hits.length) {
+    listaEl.innerHTML = `<div class="calif-ac-item" style="color:#94a3b8; cursor:default;">Sin coincidencias</div>`;
+  } else {
+    listaEl.innerHTML = hits.map(({ a, idx }) => `
+      <div class="calif-ac-item" onclick="seleccionarAlumnoCalif(${idx})">
+        <span><strong>${a.nombre}</strong> <small style="color:#94a3b8;">(${a.matricula})</small></span>
+        <span>${a.modalidad}</span>
+      </div>
+    `).join("");
+  }
+  listaEl.classList.remove("hidden");
+};
+
+window.seleccionarAlumnoCalif = function (idx) {
+  window.CalifState.indiceActual = idx;
+  const al = window.CalifState.alumnos[idx];
+  const inp = document.getElementById("calif-buscador-alumno");
+  if (inp && al) inp.value = al.nombre;
+  document.getElementById("calif-ac-lista")?.classList.add("hidden");
+  window.recalcularTodoCalif();
+};
+
+window.ajustarParticipacionCalif = function (delta) {
+  const al = window.CalifState.alumnos[window.CalifState.indiceActual];
   if (!al) return;
-  al[campo] = valor;
-  window.recalcularTablaCalificaciones(false);
+  const pesos = obtenerPesosCalif();
+  al.participacionPts = Math.max(0, (Number(al.participacionPts) || 0) + delta);
+  if (al.participacionPts >= pesos.metaPts && al.examen < pesos.pctExento) {
+    al.examen = pesos.pctExento;
+  }
+  window.recalcularTodoCalif();
+};
+
+window.actualizarRubroManualCalif = function (campo, valor) {
+  const al = window.CalifState.alumnos[window.CalifState.indiceActual];
+  if (!al) return;
+  al[campo] = Math.max(0, Math.min(100, Number(valor) || 0));
+  window.recalcularTodoCalif();
+};
+
+window.editarNotaEvidenciaCalif = function (idxEv, valor) {
+  const al = window.CalifState.alumnos[window.CalifState.indiceActual];
+  if (!al || !al.evidencias[idxEv]) return;
+  al.evidencias[idxEv].nota = Math.max(0, Math.min(100, Number(valor) || 0));
+  window.recalcularTodoCalif();
 };
 
 window.guardarCalificacionesParcial = async function (btn) {
-  const cfg = window.obtenerConfigCalificaciones();
-  const parcial = document.getElementById("calif-filtro-parcial")?.value || "Parcial 1";
-
-  if (Math.abs(cfg.suma - 100) >= 0.01) {
-    if (!confirm(`⚠️ Tus ponderaciones suman ${cfg.suma}% (no 100%). ¿Deseas guardar de todos modos?`)) return;
+  const pesos = obtenerPesosCalif();
+  if (pesos.suma !== 100) {
+    alert(`⚠️ La ponderación debe sumar exactamente 100% (actualmente suma ${pesos.suma}%).`);
+    return;
   }
 
-  const registros = window.califAlumnosCache.map(al => {
-    const r = window.calcularFilaAlumno(al, cfg);
-    return {
-      matricula: al.matricula,
-      tareasAporte: r.tareasAporte,
-      partAporte: r.partAporte,
-      asistAporte: r.asistAporte,
-      examAporte: r.examAporte,
-      total100: r.total100,
-      partPts: parseFloat(al.partPts) || 0,
-      examenNota: al.examenNota === "" ? "" : al.examenNota,
-      expoNota: al.expoNota === "" ? "" : al.expoNota,
-      exento: r.exento
-    };
-  });
-
-  const textoOriginal = btn ? btn.innerText : "";
+  const orig = btn ? btn.innerText : "";
   if (btn) { btn.disabled = true; btn.innerText = "⏳ Guardando..."; }
 
   try {
-    const res = await SicalAPI.post("guardar_calificaciones_parcial", { parcial, registros });
-    alert("✅ " + res.mensaje);
+    const registros = window.CalifState.alumnos.map(a => {
+      const c = calcularNotaAlumno(a, pesos);
+      return {
+        matricula: a.matricula,
+        nombre: a.nombre,
+        grupo: a.grupo,
+        tareas: c.ptsTareas.toFixed(1),
+        asistencia: c.ptsAsist.toFixed(1),
+        participacion: c.ptsParticipacion.toFixed(1),
+        participacionPts: a.participacionPts,
+        examen: a.examen,
+        exposicion: a.exposicion,
+        total: c.final100,
+        evidencias: a.evidencias
+      };
+    });
+
+    const res = await SicalAPI.post("guardar_calificaciones_parcial", {
+      grupo: window.CalifState.grupoActivo,
+      parcial: window.CalifState.parcialActivo,
+      pesos,
+      registros
+    });
+    alert("✅ " + (res.mensaje || "Calificaciones del parcial guardadas correctamente."));
   } catch (err) {
-    alert("❌ Error al guardar: " + err.message);
+    alert("❌ Error guardando parcial: " + err.message);
   } finally {
-    if (btn) { btn.disabled = false; btn.innerText = textoOriginal; }
+    if (btn) { btn.disabled = false; btn.innerText = orig; }
   }
 };
+
+window.exportarActaPDF = function () {
+  window.print();
+};
+
+// Cerrar autocomplete al hacer clic fuera
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".calif-search-wrap")) {
+    document.getElementById("calif-ac-lista")?.classList.add("hidden");
+  }
+});
