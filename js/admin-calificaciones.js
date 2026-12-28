@@ -77,14 +77,18 @@ window.cargarModuloCalificaciones = async function () {
   window.CalifState.parcialActivo = parcial;
 
   try {
-    // 1. Cargar grupos si el selector aún solo tiene "TODOS"
+    // 1. Cargar grupos únicos desde el padrón de alumnos (solo la primera vez)
     if (selGrupo && selGrupo.options.length <= 1) {
       const gData = await SicalAPI.post("obtener_grupos_y_alumnos", {});
-      const grupos = gData.grupos || [];
+      const listaAl = gData.alumnos || [];
+      const grupos = [...new Set(listaAl.map(a => String(a.grupo || "").trim()))]
+        .filter(g => g && g.toLowerCase() !== "grupo")
+        .sort();
+
       grupos.forEach(g => {
         const opt = document.createElement("option");
         opt.value = g;
-        opt.textContent = g;
+        opt.textContent = "Grupo " + g;
         selGrupo.appendChild(opt);
       });
     }
